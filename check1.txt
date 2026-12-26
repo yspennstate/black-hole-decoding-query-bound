@@ -1,0 +1,28 @@
+a=2 b=8 c=4 d=4  sqrt g 0.783  1/a+1/sqrt c 1.000
+   T=1  F 0.2500  sin^2 0.2969  bound 1.000  T=0 value 0.2500
+   T=3  F 0.8391  sin^2 0.9753  bound 1.000  T=0 value 0.2500
+   T=5  F 0.1253  sin^2 0.0663  bound 1.000  T=0 value 0.2500
+a=2 b=16 c=4 d=8  sqrt g 0.863  1/a+1/sqrt c 1.000
+   T=1  F 0.2500  sin^2 0.2617  bound 1.000  T=0 value 0.2500
+   T=3  F 0.9608  sin^2 0.9984  bound 1.000  T=0 value 0.2500
+   T=5  F 0.2129  sin^2 0.1943  bound 1.000  T=0 value 0.2500
+a=2 b=32 c=8 d=8  sqrt g 0.759  1/a+1/sqrt c 0.854
+   T=1  F 0.2500  sin^2 0.2617  bound 1.000  T=0 value 0.2500
+   T=3  F 0.9609  sin^2 0.9984  bound 1.000  T=0 value 0.2500
+   T=5  F 0.2131  sin^2 0.1943  bound 1.000  T=0 value 0.2500
+a=3 b=24 c=9 d=8  sqrt g 0.628  1/a+1/sqrt c 0.667
+   T=1  F 0.1111  sin^2 0.1250  bound 1.000  T=0 value 0.1111
+   T=3  F 0.6972  sin^2 0.7813  bound 1.000  T=0 value 0.1111
+   T=5  F 0.8671  sin^2 0.9453  bound 1.000  T=0 value 0.1111
+   T=7  F 0.3554  sin^2 0.3301  bound 1.000  T=0 value 0.1111
+a=3 b=48 c=12 d=12  sqrt g 0.595  1/a+1/sqrt c 0.622
+   T=1  F 0.1111  sin^2 0.1173  bound 1.000  T=0 value 0.1111
+   T=3  F 0.7132  sin^2 0.7512  bound 1.000  T=0 value 0.1111
+   T=5  F 0.9312  sin^2 0.9690  bound 1.000  T=0 value 0.1111
+   T=7  F 0.4204  sin^2 0.4099  bound 1.000  T=0 value 0.1111
+a=4 b=32 c=8 d=16  sqrt g 0.571  1/a+1/sqrt c 0.604
+   T=1  F 0.0625  sin^2 0.0662  bound 1.000  T=0 value 0.0625
+   T=3  F 0.4676  sin^2 0.4950  bound 1.000  T=0 value 0.0625
+   T=5  F 0.8788  sin^2 0.9288  bound 1.000  T=0 value 0.0625
+   T=7  F 0.8967  sin^2 0.9387  bound 1.000  T=0 value 0.0625
+   T=9  F 0.5118  sin^2 0.5149  bound 1.000  T=0 value 0.0625

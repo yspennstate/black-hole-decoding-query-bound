@@ -1,0 +1,373 @@
+{
+  "labels": {
+    "def:K": [
+      "3",
+      "6",
+      "section*.12"
+    ],
+    "def:beta": [
+      "3",
+      "8",
+      "section*.16"
+    ],
+    "def:bit": [
+      "5",
+      "11",
+      "section*.22"
+    ],
+    "def:block": [
+      "3",
+      "6",
+      "section*.13"
+    ],
+    "def:copies": [
+      "6",
+      "12",
+      "section*.25"
+    ],
+    "def:decoder": [
+      "2",
+      "3",
+      "section*.7"
+    ],
+    "def:delta": [
+      "5",
+      "12",
+      "section*.24"
+    ],
+    "def:gauss": [
+      "4",
+      "10",
+      "section*.19"
+    ],
+    "def:guess": [
+      "2",
+      "4",
+      "section*.9"
+    ],
+    "def:hybrid": [
+      "3",
+      "8",
+      "section*.14"
+    ],
+    "def:letter": [
+      "5",
+      "11",
+      "section*.21"
+    ],
+    "def:pairweight": [
+      "1",
+      "13",
+      "section*.26"
+    ],
+    "def:rhoxm": [
+      "5",
+      "11",
+      "section*.23"
+    ],
+    "def:run": [
+      "3",
+      "9",
+      "section*.18"
+    ],
+    "def:setting": [
+      "2",
+      "2",
+      "section*.5"
+    ],
+    "def:theta": [
+      "2",
+      "6",
+      "section*.11"
+    ],
+    "def:vectors": [
+      "4",
+      "10",
+      "section*.20"
+    ],
+    "eq:F": [
+      "2.4",
+      "3",
+      "equation.2.4"
+    ],
+    "eq:Q": [
+      "2.5",
+      "4",
+      "equation.2.5"
+    ],
+    "eq:U": [
+      "2.1",
+      "2",
+      "equation.2.1"
+    ],
+    "eq:Y": [
+      "2.8",
+      "4",
+      "equation.2.8"
+    ],
+    "eq:bbbv": [
+      "3.2",
+      "8",
+      "equation.3.2"
+    ],
+    "eq:calls": [
+      "2.3",
+      "3",
+      "equation.2.3"
+    ],
+    "eq:classical": [
+      "5.1",
+      "11",
+      "equation.5.1"
+    ],
+    "eq:haar": [
+      "2.10",
+      "4",
+      "equation.2.10"
+    ],
+    "eq:pguess": [
+      "2.7",
+      "4",
+      "equation.2.7"
+    ],
+    "eq:rhox": [
+      "2.6",
+      "4",
+      "equation.2.6"
+    ],
+    "eq:start": [
+      "3.1",
+      "7",
+      "equation.3.1"
+    ],
+    "eq:state": [
+      "2.2",
+      "2",
+      "equation.2.2"
+    ],
+    "lem:cond": [
+      "4",
+      "6",
+      "thm.4"
+    ],
+    "sec:classical": [
+      "5",
+      "11",
+      "section.5"
+    ],
+    "sec:general": [
+      "3",
+      "6",
+      "section.3"
+    ],
+    "sec:haar": [
+      "4",
+      "10",
+      "section.4"
+    ],
+    "sec:numerics": [
+      "6",
+      "12",
+      "section.6"
+    ],
+    "sec:open": [
+      "7",
+      "13",
+      "section.7"
+    ],
+    "sec:setting": [
+      "2",
+      "2",
+      "section.2"
+    ],
+    "thm:haar": [
+      "2",
+      "4",
+      "thm.2"
+    ]
+  },
+  "pdf": "3109771d7a779fa6c28f0f2a9e6542805727ab470b59ea37148a5ca945fd5a6d",
+  "review": {
+    "items": {
+      "70:G^\\dagger": {
+        "reason": "Adjoint of the Gaussian matrix G.",
+        "row": 35
+      },
+      "70:K^\\dagger": {
+        "reason": "Adjoint of the operator K, as used in the proof.",
+        "row": 23
+      },
+      "70:K_0": {
+        "reason": "the first member of the sequence in the named row, with index zero",
+        "row": 32
+      },
+      "70:K_{t-1}": {
+        "reason": "The interpolating run with one fresh call fewer.",
+        "row": 32
+      },
+      "70:Q_x^\\mathsfT": {
+        "reason": "Transpose of the projection Q_x.",
+        "row": 17
+      },
+      "70:U_1^\\dagger": {
+        "reason": "adjoint or transpose of the named factor, as the row for these operations states",
+        "row": 47
+      },
+      "70:U_1^\\mathsfT": {
+        "reason": "adjoint or transpose of the named factor, as the row for these operations states",
+        "row": 47
+      },
+      "70:V_0": {
+        "reason": "one of the decoder unitaries of the named row, with its index filled in",
+        "row": 10
+      },
+      "70:V_1": {
+        "reason": "one of the decoder unitaries of the named row, with its index filled in",
+        "row": 10
+      },
+      "70:V_T": {
+        "reason": "one of the decoder unitaries of the named row, with its index filled in",
+        "row": 10
+      },
+      "70:Y^\\dagger": {
+        "reason": "Adjoint of the block unitary Y, as used in the proof.",
+        "row": 20
+      },
+      "70:Y^\\mathsfT": {
+        "reason": "Transpose of the block unitary Y.",
+        "row": 20
+      },
+      "70:\\Omega'_T": {
+        "reason": "The state of the hybrid run after the last call.",
+        "row": 27
+      },
+      "70:\\Omega'_{t-1}": {
+        "reason": "The state of the hybrid run before call t.",
+        "row": 27
+      },
+      "70:\\Omega_T": {
+        "reason": "The state of the real run after the last call.",
+        "row": 26
+      },
+      "70:\\Phi_{BB'}": {
+        "reason": "The maximally entangled state of the two systems named in the subscript.",
+        "row": 8
+      },
+      "70:\\Phi_{RA}": {
+        "reason": "The maximally entangled state of the two systems named in the subscript.",
+        "row": 8
+      },
+      "70:\\Phi_{RR'}": {
+        "reason": "The maximally entangled state of the two systems named in the subscript.",
+        "row": 8
+      },
+      "70:\\alpha": {
+        "reason": "A dummy angle in an elementary inequality for sines.",
+        "row": 33
+      },
+      "70:\\kappa^2": {
+        "reason": "Square of kappa, as used in the proof.",
+        "row": 40
+      },
+      "70:\\mathbbC^N": {
+        "reason": "Complex space of dimension N, as used in the proof.",
+        "row": 35
+      },
+      "70:\\mathbbP": {
+        "reason": "Probability over the same randomness as the average.",
+        "row": 13
+      },
+      "70:\\mathbbR^{2d}": {
+        "reason": "Real space of dimension 2d in which w and w' lie.",
+        "row": 48
+      },
+      "70:\\mathsfT": {
+        "reason": "The mark for the matrix transpose.",
+        "row": 47
+      },
+      "70:\\pi": {
+        "reason": "The number pi, as in the count of about pi a/2 calls.",
+        "row": 22
+      },
+      "70:a^2": {
+        "reason": "Square of the diary dimension a.",
+        "row": 1
+      },
+      "70:c^2": {
+        "reason": "Square of the dimension c of the remaining hole.",
+        "row": 5
+      },
+      "70:d^2": {
+        "reason": "Square of the dimension d of the late radiation.",
+        "row": 6
+      },
+      "70:e^{-i\\beta}": {
+        "reason": "The conjugate phase factor, as used in the proof.",
+        "row": 31
+      },
+      "70:e^{-t^2}": {
+        "reason": "Gaussian tail factor in the parameter t of this row.",
+        "row": 21
+      },
+      "70:e^{\\mpi\\beta}": {
+        "reason": "The phase factor with either sign.",
+        "row": 31
+      },
+      "70:e^{i\\beta}": {
+        "reason": "The phase factor with angle beta.",
+        "row": 31
+      },
+      "70:i": {
+        "reason": "The imaginary unit, as used in the proof.",
+        "row": 42
+      },
+      "70:o": {
+        "reason": "Little-o notation for a term that goes to zero in the stated limit.",
+        "row": 40
+      },
+      "70:s^{-2}": {
+        "reason": "Negative power of the denominator s of this row.",
+        "row": 21
+      },
+      "70:target-row-12@def:decoder": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 12
+      },
+      "70:target-row-14@eq:F": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 14
+      },
+      "70:target-row-20@eq:Y": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 20
+      },
+      "70:target-row-26@eq:start": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 26
+      },
+      "70:target-row-44@eq:rhox": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 44
+      },
+      "70:target-row-8@eq:state": {
+        "reason": "The linked passage introduces this symbol in words or with a subscript naming the systems or the index.",
+        "row": 8
+      },
+      "70:x'": {
+        "reason": "A second index for the basis of the remaining hole, used to sum over blocks.",
+        "row": 16
+      },
+      "70:y": {
+        "reason": "A dummy variable in an elementary inequality for the arcsine.",
+        "row": 33
+      },
+      "70:y^2": {
+        "reason": "Square of the dummy variable in the arcsine inequality.",
+        "row": 33
+      }
+    },
+    "source": "c34a760062e7c872c7301cf06af492b4860207cf62ee17f0c4b9d887fce3f09c"
+  },
+  "source": "c34a760062e7c872c7301cf06af492b4860207cf62ee17f0c4b9d887fce3f09c",
+  "version": "1.0"
+}

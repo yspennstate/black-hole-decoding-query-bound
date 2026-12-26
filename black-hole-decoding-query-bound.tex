@@ -1,0 +1,1036 @@
+\documentclass[11pt]{amsart}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{amsmath,amssymb,lmodern,array,booktabs,longtable,tikz}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={How many runs of a black hole does it take to read a diary?},pdfauthor={Yitzchak Shmalo}}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newtheorem{cor}[thm]{Corollary}
+\numberwithin{equation}{section}
+\emergencystretch=3em
+\raggedbottom
+
+\makeatletter
+\def\@settitle{\begin{center}\LARGE\bfseries\@title\end{center}}
+\makeatother
+\title[Reading a diary out of a black hole]{How many runs of a black hole does it take to read a diary?}
+\author[]{Yitzchak Shmalo}
+\thanks{Email: \texttt{yitzchak.shmalo@mail.huji.ac.il}. Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\subjclass[2020]{Primary 81P68; Secondary 83C57, 68Q12, 81P45}
+\keywords{black hole information, Hayden-Preskill protocol, decoding, query complexity, Haar random unitaries, scrambling}
+
+\date{December 25, 2026}
+
+\pdflinkmargin=0pt\relax
+\begin{document}
+\pagestyle{plain}
+
+\begin{abstract}
+A diary thrown into an old black hole can be read from the radiation, as Hayden and Preskill showed, and Yoshida and Kitaev gave a decoder that uses the dynamics of the hole about $\pi a/2$ times, where $a$ is the number of states of the diary. We prove that, when the remaining hole has far more than $a^2$ states, this is optimal up to a factor that tends to $\sqrt2$. For Haar random dynamics, every decoder that may call the dynamics, its inverse, its complex conjugate and its transpose, controlled or not, $T$ times reaches a fidelity $F$ with $\arcsin\sqrt F\le\arcsin(1/a)+\sqrt2\,T(1/a+\sqrt{2/c})(1+o(1))$, where $a$ and the dimension $c$ of the remaining hole are large and $\ln c$ is small compared with the dimension $b$ of the hole. The same holds for a classical diary and for a single bit of it. For any dynamics followed by independent random unitaries on the late radiation, the cost is governed by the probability of guessing the state of the hole from the early radiation.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Throw a diary into an old black hole. Hayden and Preskill~\cite{HP07} showed that if the hole has already radiated more than half of its entropy, and if its dynamics scrambles, then the diary can be read from the radiation soon after: a few more quanta than the diary holds are enough. The observer needs the early radiation, which is maximally entangled with the hole, and the quanta that come out after the diary went in. Yoshida and Kitaev~\cite{YK17} then gave an explicit decoder. It uses the dynamics $U$ of the hole and its complex conjugate, and it succeeds with probability about $1/a^2$, where $a$ is the number of states of the diary. Amplitude amplification raises this to a probability close to one with about $\pi a/2$ uses of $U^{\mathsf T}$ and $U^*$.
+
+Is $a$ the true price? The number $a$ is exponential in the number of qubits of the diary, so this is a real cost. In this paper we prove that no decoder can do much better. Any decoder that may apply $U$, $U^\dagger$, $U^*$, $U^{\mathsf T}$ and their controlled versions $T$ times, and do anything else it likes in between, reaches a fidelity $F$ with
+\begin{equation}\label{eq:intro}
+\arcsin\sqrt F\le\arcsin\frac1a+\sqrt2\,T\Bigl(\frac1a+\sqrt{\frac2c}\Bigr)(1+o(1))
+\end{equation}
+when $U$ is a Haar random unitary, $c$ is the number of states left in the hole, $b$ is the number of states of the hole before the diary falls in, and $a$ and $c$ are large with $(\ln c)/b\to0$. For an old hole $c$ is enormous compared with $a^2$, so a fidelity near one needs about $\pi a/(2\sqrt2)$ calls. The decoder of Yoshida and Kitaev is optimal up to a factor that tends to $\sqrt2$.
+
+The bound does not care what the observer wants to learn. Reading one bit of a classical diary with probability $1/2+\delta$ needs at least of order $\delta a$ uses as well, when $c\ge a^2$. The obstacle is the size of everything that fell in.
+
+\subsection*{The idea} The observer never touches the hole. So we may measure the hole in some basis, with outcome $x$, before the observer starts. Write the dynamics as $U=YU_1$, where $U_1$ is a Haar random unitary that we even tell the observer, and $Y$ applies a further Haar random unitary $Y_x$ to the late radiation, chosen independently for each state $x$ of the hole. The product is again Haar random. Everything the observer learns about the diary must come through the block $Y_x$, and to use it, the observer must call $U$ on an input whose hole part is $x$. But $x$ is unknown, and the early radiation reveals it only with a small probability $p_{\mathrm{guess}}$. The hybrid argument of Bennett, Bernstein, Brassard and Vazirani~\cite{BBBV97} turns this into~\eqref{eq:intro} (Figure~\ref{fig:hybrid}). The whole proof fits in two pages, and the probability $p_{\mathrm{guess}}$ is a quantity of independent interest: Theorem~\ref{thm:general} holds for every unitary $U_1$, with $p_{\mathrm{guess}}$ computed for that $U_1$.
+
+\subsection*{What was known} Hayden and Preskill~\cite{HP07} proved that the diary can be recovered in principle, by decoupling. Harlow and Hayden~\cite{HH13} argued that without the early radiation's purification at hand, as in the firewall experiment of Almheiri, Marolf, Polchinski and Sully~\cite{AMPS13}, decoding is exponentially hard in the entropy of the hole. Yoshida and Kitaev~\cite{YK17} built the decoder with $O(a)$ uses, and showed that it works whenever out-of-time-order correlators are small. Their decoder was refined with fixed-point amplitude amplification by Utsumi and Nakata~\cite{UN24}, and Schuster and coauthors~\cite{SML25} noted that it needs only the four kinds of calls to $U$, so that strong unitary designs decode as well as Haar random unitaries.
+
+Two papers of 2026 prove lower bounds in nearby settings. Cochran and Mantri~\cite{CM26} treat a hole that has no partner: the other inputs of $U$ start in a known pure state, the observer has only the radiation, and recovery needs a number of queries proportional to the dimension of the remaining hole, up to a cutoff that comes from their approximation of the Haar oracle, with all four kinds of calls. Their proof uses the path recording oracles of Ma and Huang~\cite{MH25}. Waddell and Xu~\cite{WX26} treat the python's lunch of Brown, Gharibyan, Penington and Susskind~\cite{BGPS22}, where the encoding is followed by a post-selection, and prove that the number of queries must be of the order of the inverse square root of its probability, which matches amplitude amplification. Neither paper covers the setting of Hayden and Preskill with the early radiation in the observer's hands, where decoding is possible with few queries and the question is the exact cost. As far as we know, no lower bound for that setting has been published. Structure in the dynamics changes the picture: Bozanic, Higginbotham, May and Waddell~\cite{BHMW26} show that when the state of the black hole and its radiation can be prepared with few non-Clifford gates, the dynamics has a small circuit, so that the decoder of Yoshida and Kitaev is cheap to run. Our bounds concern Haar random dynamics that the decoder can only call.
+
+\subsection*{Map of the paper} Section~\ref{sec:setting} states the results. Section~\ref{sec:general} proves the bound for every unitary, and Section~\ref{sec:haar} computes the guessing probability for Haar random unitaries. Section~\ref{sec:classical} treats classical diaries and single bits. Section~\ref{sec:numerics} compares the bound with the decoder of Yoshida and Kitaev in small examples, and Section~\ref{sec:open} lists open problems. A table of notation is at the end.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw,minimum width=1.6cm,minimum height=2.2cm] (U) at (4,1.5) {$U$};
+\node (A) at (2.2,2.2) {$A$}; \node (B) at (2.2,0.8) {$B$};
+\node (R) at (0,2.2) {$R$}; \node (Bp) at (0,0.8) {$B'$};
+\draw[densely dotted,thick] (R) -- (A); \draw[densely dotted,thick] (Bp) -- (B);
+\draw (A) -- (3.2,2.2); \draw (B) -- (3.2,0.8);
+\node (C) at (5.8,2.2) {$C$}; \node (D) at (5.8,0.8) {$D$};
+\draw (4.8,2.2) -- (C); \draw (4.8,0.8) -- (D);
+\node[right] at (6.1,2.2) {remaining hole, dimension $c$};
+\node[right] at (6.1,0.8) {late radiation, dimension $d$};
+\node[left] at (-0.3,2.2) {reference}; \node[left] at (-0.3,0.8) {early radiation};
+\draw[dashed,rounded corners] (-3.3,0.2) rectangle (-0.1+0.35,1.3); \draw[dashed,rounded corners] (5.4,0.2) rectangle (10.6,1.3);
+\node at (4,-0.4) {the observer holds $B'$ and $D$ (dashed) and may call $U$, $U^\dagger$, $U^*$, $U^{\mathsf T}$};
+\end{tikzpicture}
+\caption{The experiment of Hayden and Preskill. The diary $A$ is entangled with the reference $R$, the old hole $B$ with the early radiation $B'$ (dotted lines). After the dynamics $U$ the observer holds $B'$ and the late radiation $D$; the remaining hole $C$ stays out of reach. The goal is a system $R'$ entangled with $R$.}\label{fig:setting}
+\end{figure}
+
+\section{Setting and results}\label{sec:setting}
+
+\subsection*{The experiment}\phantomsection\label{def:setting}
+The diary is a system $A$ of dimension $a$, maximally entangled with a reference $R$ that nobody touches. The hole is a system $B$ of dimension $b$, maximally entangled with the early radiation $B'$, which the observer holds. The dynamics is a unitary
+\begin{equation}\label{eq:U}
+U\colon A\otimes B\to C\otimes D ,\qquad ab=cd ,
+\end{equation}
+where $D$ is the late radiation, of dimension $d$, and $C$ is what remains of the hole, of dimension $c$. The state after the dynamics is
+\begin{equation}\label{eq:state}
+\Psi=(U\otimes1_{RB'})\bigl(\Phi_{RA}\otimes\Phi_{BB'}\bigr),
+\end{equation}
+with $\Phi$ the maximally entangled states (Figure~\ref{fig:setting}). The observer receives $B'$ and $D$, and $C$ stays in the hole.
+
+\subsection*{Decoders}\phantomsection\label{def:decoder}
+A decoder with $T$ calls is a sequence of unitaries $V_0,\dots,V_T$ on $B'\otimes D$ and a workspace $W$ of any size, which starts in a fixed state, and between $V_{t-1}$ and $V_t$ one call to an oracle on a register of the workspace. Each call is one of
+\begin{equation}\label{eq:calls}
+U,\quad U^\dagger,\quad U^*,\quad U^{\mathsf T},
+\end{equation}
+or a controlled version of one of them, where $U^*$ is the complex conjugate in a fixed basis $\{|x\rangle\otimes|\delta\rangle\}$ of $C\otimes D$ and the corresponding basis of $A\otimes B$. The decoder may choose which kind to use at each step, coherently. Figure~\ref{fig:calls} lists the spaces each kind connects. At the end it names a subsystem $R'$ of dimension $a$, and its fidelity is
+\begin{equation}\label{eq:F}
+F=\mathbb E\,\langle\Phi_{RR'}|\rho_{RR'}|\Phi_{RR'}\rangle ,
+\end{equation}
+where $\rho_{RR'}$ is the final state of $RR'$ and $\mathbb E$ is the average over $U$. Without any call the observer can do no better than $F=1/a^2$, the value for a product state. Figure~\ref{fig:decoder} shows the shape of a decoder.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node at (-0.45,1.60) {$B'$};
+\draw (0.00,1.60) -- (11.60,1.60);
+\node at (-0.45,0.80) {$D$};
+\draw (0.00,0.80) -- (11.60,0.80);
+\node at (-0.45,0.00) {$W$};
+\draw (0.00,0.00) -- (11.60,0.00);
+\draw[fill=white] (0.45,-0.35) rectangle (1.35,1.95); \node at (0.90,0.8) {$V_0$};
+\draw[fill=white] (3.15,-0.35) rectangle (4.05,1.95); \node at (3.60,0.8) {$V_1$};
+\draw[fill=white] (8.15,-0.35) rectangle (9.05,1.95); \node at (8.60,0.8) {$V_T$};
+\draw[fill=white] (1.70,-0.3) rectangle (2.80,0.3); \node at (2.25,0) {call $1$};
+\draw[fill=white] (4.40,-0.3) rectangle (5.50,0.3); \node at (4.95,0) {call $2$};
+\draw[fill=white] (6.70,-0.3) rectangle (7.80,0.3); \node at (7.25,0) {call $T$};
+\draw[fill=white,draw=white] (5.7,-0.45) rectangle (6.5,2.05); \node at (6.1,0.8) {$\cdots$};
+\node[right] at (11.65,0.00) {$R'$};
+\end{tikzpicture}
+\caption{A decoder with $T$ calls. The unitaries $V_t$ act on the early radiation $B'$, the late radiation $D$ and a workspace $W$; each call is made on a register of the workspace and is one of the four kinds in~\eqref{eq:calls}. The output $R'$ is named at the end.}\label{fig:decoder}
+\end{figure}
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (2.00,0.90) rectangle (3.20,1.70); \node at (2.60,1.30) {$U$};
+\draw (1.30,1.30) -- (2.00,1.30);
+\draw[->] (3.20,1.30) -- (3.90,1.30);
+\node[left] at (1.25,1.30) {$A\otimes B$};
+\node[right] at (3.95,1.30) {$C\otimes D$};
+\draw (9.20,0.90) rectangle (10.40,1.70); \node at (9.80,1.30) {$U^\dagger$};
+\draw (8.50,1.30) -- (9.20,1.30);
+\draw[->] (10.40,1.30) -- (11.10,1.30);
+\node[left] at (8.45,1.30) {$C\otimes D$};
+\node[right] at (11.15,1.30) {$A\otimes B$};
+\draw (2.00,-0.40) rectangle (3.20,0.40); \node at (2.60,0.00) {$U^*$};
+\draw (1.30,0.00) -- (2.00,0.00);
+\draw[->] (3.20,0.00) -- (3.90,0.00);
+\node[left] at (1.25,0.00) {$A\otimes B$};
+\node[right] at (3.95,0.00) {$C\otimes D$};
+\draw (9.20,-0.40) rectangle (10.40,0.40); \node at (9.80,0.00) {$U^{\mathsf T}$};
+\draw (8.50,0.00) -- (9.20,0.00);
+\draw[->] (10.40,0.00) -- (11.10,0.00);
+\node[left] at (8.45,0.00) {$C\otimes D$};
+\node[right] at (11.15,0.00) {$A\otimes B$};
+\end{tikzpicture}
+\caption{The four kinds of call and the spaces they connect. $U^*$ maps the same way as $U$, with conjugated entries in the fixed basis; $U^\dagger$ and $U^{\mathsf T}$ map back.}\label{fig:calls}
+\end{figure}
+
+
+\subsection*{The guessing probability}\phantomsection\label{def:guess}
+Let $\{|x\rangle\}$ be the basis of $C$ and put
+\begin{equation}\label{eq:Q}
+Q_x=U^\dagger\bigl(|x\rangle\langle x|\otimes1_D\bigr)U ,
+\end{equation}
+a projection of rank $d$ on $A\otimes B$. If the hole is measured in the basis $\{|x\rangle\}$, each outcome has probability $1/c$, and the early radiation is left in the state
+\begin{equation}\label{eq:rhox}
+\rho_x=\frac c{ab}\,\bigl(\operatorname{Tr}_AQ_x\bigr)^{\mathsf T}
+\end{equation}
+on $B'$ (Lemma~\ref{lem:cond}). The probability of guessing $x$ from the early radiation is
+\begin{equation}\label{eq:pguess}
+p_{\mathrm{guess}}(U)=\max_{\{M_x\}}\frac1c\sum_x\operatorname{Tr}M_x\rho_x ,
+\end{equation}
+the maximum over all measurements $\{M_x\}$ on $B'$.
+
+\subsection*{Results}
+\begin{thm}\label{thm:general}
+Let $U_1$ be any unitary~\eqref{eq:U}, and let $U=YU_1$ with
+\begin{equation}\label{eq:Y}
+Y=\sum_x|x\rangle\langle x|\otimes Y_x ,
+\end{equation}
+where the $Y_x$ are independent Haar random unitaries on $D$. Every decoder with $T$ calls~\eqref{eq:calls}, even one that knows $U_1$, has
+\begin{equation}\label{eq:main}
+\arcsin\sqrt F\le\arcsin\frac1a+T\arccos\bigl(1-p_{\mathrm{guess}}(U_1)\bigr) .
+\end{equation}
+If $U_1$ is itself random and independent of $Y$, then~\eqref{eq:main} holds with $\mathbb E\,p_{\mathrm{guess}}(U_1)$ in place of $p_{\mathrm{guess}}(U_1)$. Since $\sin(\alpha+\beta)\le\sin\alpha+\beta$ and $\arccos(1-p)\le\sqrt{2p}/\sqrt{1-p/2}$, it implies $\sqrt F\le1/a+\sqrt2\,T\sqrt{p_{\mathrm{guess}}}/\sqrt{1-p_{\mathrm{guess}}/2}$.
+\end{thm}
+
+Figure~\ref{fig:percall} compares the angle that Theorem~\ref{thm:general} allows per call with the angle that the decoder of Yoshida and Kitaev turns.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$0.0$};
+\draw (2.20,0.00) -- (2.20,0.10);
+\node[below] at (2.20,0.00) {$0.1$};
+\draw (4.40,0.00) -- (4.40,0.10);
+\node[below] at (4.40,0.00) {$0.2$};
+\draw (6.60,0.00) -- (6.60,0.10);
+\node[below] at (6.60,0.00) {$0.3$};
+\draw (8.80,0.00) -- (8.80,0.10);
+\node[below] at (8.80,0.00) {$0.4$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$0.5$};
+\draw (0.00,0.00) -- (0.10,0.00);
+\node[left] at (0.00,0.00) {$0.0$};
+\draw (0.00,1.87) -- (0.10,1.87);
+\node[left] at (0.00,1.87) {$0.4$};
+\draw (0.00,3.73) -- (0.10,3.73);
+\node[left] at (0.00,3.73) {$0.8$};
+\draw (0.00,5.60) -- (0.10,5.60);
+\node[left] at (0.00,5.60) {$1.2$};
+\node at (5.50,-0.75) {$p$};
+\node[rotate=90] at (-1.25,2.80) {angle per call};
+\draw[densely dashed] plot coordinates {(0.000,0.000) (0.138,0.523) (0.275,0.740) (0.412,0.908) (0.550,1.050) (0.688,1.176) (0.825,1.290) (0.962,1.396) (1.100,1.495) (1.238,1.588) (1.375,1.676) (1.513,1.761) (1.650,1.842) (1.788,1.921) (1.925,1.996) (2.062,2.070) (2.200,2.141) (2.337,2.211) (2.475,2.279) (2.612,2.345) (2.750,2.410) (2.888,2.473) (3.025,2.536) (3.162,2.597) (3.300,2.658) (3.438,2.717) (3.575,2.776) (3.713,2.833) (3.850,2.890) (3.987,2.946) (4.125,3.002) (4.263,3.057) (4.400,3.111) (4.537,3.165) (4.675,3.218) (4.812,3.271) (4.950,3.323) (5.088,3.375) (5.225,3.426) (5.362,3.477) (5.500,3.528) (5.637,3.578) (5.775,3.628) (5.912,3.677) (6.050,3.727) (6.188,3.776) (6.325,3.824) (6.463,3.873) (6.600,3.921) (6.738,3.969) (6.875,4.016) (7.012,4.064) (7.150,4.111) (7.287,4.158) (7.425,4.205) (7.562,4.252) (7.700,4.299) (7.838,4.345) (7.975,4.391) (8.113,4.438) (8.250,4.484) (8.387,4.530) (8.525,4.575) (8.662,4.621) (8.800,4.667) (8.938,4.712) (9.075,4.758) (9.213,4.803) (9.350,4.848) (9.488,4.894) (9.625,4.939) (9.762,4.984) (9.900,5.029) (10.037,5.074) (10.175,5.119) (10.312,5.164) (10.450,5.209) (10.588,5.254) (10.725,5.299) (10.863,5.344) (11.000,5.389)};
+\draw[densely dashed] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {$\sqrt{2p}/\sqrt{1-p/2}$};
+\draw[thick] plot coordinates {(0.000,0.000) (0.138,0.522) (0.275,0.739) (0.412,0.905) (0.550,1.046) (0.688,1.170) (0.825,1.282) (0.962,1.386) (1.100,1.482) (1.238,1.573) (1.375,1.659) (1.513,1.741) (1.650,1.819) (1.788,1.894) (1.925,1.967) (2.062,2.037) (2.200,2.105) (2.337,2.171) (2.475,2.235) (2.612,2.297) (2.750,2.358) (2.888,2.418) (3.025,2.476) (3.162,2.533) (3.300,2.589) (3.438,2.644) (3.575,2.698) (3.713,2.751) (3.850,2.803) (3.987,2.854) (4.125,2.904) (4.263,2.954) (4.400,3.003) (4.537,3.051) (4.675,3.099) (4.812,3.146) (4.950,3.192) (5.088,3.238) (5.225,3.284) (5.362,3.328) (5.500,3.373) (5.637,3.417) (5.775,3.460) (5.912,3.503) (6.050,3.546) (6.188,3.588) (6.325,3.629) (6.463,3.671) (6.600,3.712) (6.738,3.753) (6.875,3.793) (7.012,3.833) (7.150,3.873) (7.287,3.912) (7.425,3.951) (7.562,3.990) (7.700,4.028) (7.838,4.067) (7.975,4.105) (8.113,4.142) (8.250,4.180) (8.387,4.217) (8.525,4.254) (8.662,4.291) (8.800,4.327) (8.938,4.364) (9.075,4.400) (9.213,4.436) (9.350,4.472) (9.488,4.507) (9.625,4.542) (9.762,4.578) (9.900,4.613) (10.037,4.648) (10.175,4.682) (10.312,4.717) (10.450,4.751) (10.588,4.785) (10.725,4.819) (10.863,4.853) (11.000,4.887)};
+\draw[thick] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {$\arccos(1-p)$, the bound of Theorem~\ref{thm:general}};
+\draw[densely dotted] plot coordinates {(0.000,0.000) (0.138,0.522) (0.275,0.738) (0.412,0.904) (0.550,1.043) (0.688,1.167) (0.825,1.278) (0.962,1.380) (1.100,1.476) (1.238,1.565) (1.375,1.650) (1.513,1.730) (1.650,1.807) (1.788,1.881) (1.925,1.952) (2.062,2.021) (2.200,2.087) (2.337,2.151) (2.475,2.214) (2.612,2.274) (2.750,2.333) (2.888,2.391) (3.025,2.447) (3.162,2.502) (3.300,2.556) (3.438,2.609) (3.575,2.660) (3.713,2.711) (3.850,2.761) (3.987,2.810) (4.125,2.858) (4.263,2.905) (4.400,2.951) (4.537,2.997) (4.675,3.042) (4.812,3.087) (4.950,3.130) (5.088,3.174) (5.225,3.216) (5.362,3.258) (5.500,3.300) (5.637,3.341) (5.775,3.381) (5.912,3.421) (6.050,3.461) (6.188,3.500) (6.325,3.539) (6.463,3.577) (6.600,3.615) (6.738,3.652) (6.875,3.689) (7.012,3.726) (7.150,3.762) (7.287,3.798) (7.425,3.834) (7.562,3.869) (7.700,3.904) (7.838,3.939) (7.975,3.974) (8.113,4.008) (8.250,4.041) (8.387,4.075) (8.525,4.108) (8.662,4.141) (8.800,4.174) (8.938,4.206) (9.075,4.239) (9.213,4.271) (9.350,4.302) (9.488,4.334) (9.625,4.365) (9.762,4.396) (9.900,4.427) (10.037,4.458) (10.175,4.488) (10.312,4.518) (10.450,4.549) (10.588,4.578) (10.725,4.608) (10.863,4.637) (11.000,4.667)};
+\draw[densely dotted] (0.80,-2.25) -- (1.80,-2.25);
+\node[right] at (1.90,-2.25) {$\sqrt{2p}$};
+\draw[solid] plot coordinates {(0.000,0.000) (0.138,0.369) (0.275,0.523) (0.412,0.641) (0.550,0.741) (0.688,0.829) (0.825,0.909) (0.962,0.983) (1.100,1.052) (1.238,1.117) (1.375,1.179) (1.513,1.238) (1.650,1.295) (1.788,1.349) (1.925,1.401) (2.062,1.452) (2.200,1.502) (2.337,1.549) (2.475,1.596) (2.612,1.642) (2.750,1.686) (2.888,1.730) (3.025,1.773) (3.162,1.815) (3.300,1.856) (3.438,1.896) (3.575,1.936) (3.713,1.976) (3.850,2.014) (3.987,2.052) (4.125,2.090) (4.263,2.127) (4.400,2.164) (4.537,2.200) (4.675,2.236) (4.812,2.271) (4.950,2.306) (5.088,2.341) (5.225,2.376) (5.362,2.410) (5.500,2.443) (5.637,2.477) (5.775,2.510) (5.912,2.543) (6.050,2.576) (6.188,2.609) (6.325,2.641) (6.463,2.673) (6.600,2.705) (6.738,2.737) (6.875,2.768) (7.012,2.800) (7.150,2.831) (7.287,2.862) (7.425,2.893) (7.562,2.924) (7.700,2.954) (7.838,2.985) (7.975,3.015) (8.113,3.045) (8.250,3.076) (8.387,3.106) (8.525,3.136) (8.662,3.166) (8.800,3.195) (8.938,3.225) (9.075,3.255) (9.213,3.284) (9.350,3.314) (9.488,3.343) (9.625,3.373) (9.762,3.402) (9.900,3.431) (10.037,3.461) (10.175,3.490) (10.312,3.519) (10.450,3.548) (10.588,3.578) (10.725,3.607) (10.863,3.636) (11.000,3.665)};
+\draw[solid] (0.80,-2.70) -- (1.80,-2.70);
+\node[right] at (1.90,-2.70) {$\arcsin\sqrt p$, which is $\theta$ when $p=1/a^2$};
+\end{tikzpicture}
+\caption{The angle per call as a function of $p=p_{\mathrm{guess}}$. For small $p$ the upper bound is near $\sqrt{2p}$, and the decoder turns about $\sqrt p$: the gap is the factor $\sqrt2$.}\label{fig:percall}
+\end{figure}
+
+If $U_1$ is Haar random, so is $U=YU_1$. So the theorem applies to Haar random dynamics, and the next theorem computes the guessing probability.
+
+\begin{thm}\label{thm:haar}
+Let $U$ be Haar random. Let $\kappa=\min\{1/a+\sqrt{2/c},\ \sqrt2/a+1/\sqrt c\}$. For every $t>0$ with $s:=1-\sqrt{2/c}-t(ab)^{-1/2}>0$,
+\begin{equation}\label{eq:haar}
+\mathbb E\,p_{\mathrm{guess}}(U)\le\Bigl(\kappa+\frac t{a\sqrt b}\Bigr)^2s^{-2}+2c\,e^{-t^2} .
+\end{equation}
+\end{thm}
+
+Take $t=\sqrt{3\ln c}$, so that $2ce^{-t^2}=2/c^2$. If $c\to\infty$ and $(\ln c)/b\to0$, then $t/(a\sqrt b)=o(1/a)$, $s\to1$, and $2/c^2=o(\kappa^2)$ because $\kappa\ge1/\sqrt c$. Hence $\mathbb E\,p_{\mathrm{guess}}\le\kappa^2(1+o(1))$. Figure~\ref{fig:kappa} shows the two expressions inside $\kappa$, which cross at $c=a^2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$0$};
+\draw (3.67,0.00) -- (3.67,0.10);
+\node[below] at (3.67,0.00) {$1$};
+\draw (7.33,0.00) -- (7.33,0.10);
+\node[below] at (7.33,0.00) {$2$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$3$};
+\draw (0.00,0.51) -- (0.10,0.51);
+\node[left] at (0.00,0.51) {$1$};
+\draw (0.00,1.53) -- (0.10,1.53);
+\node[left] at (0.00,1.53) {$2$};
+\draw (0.00,2.55) -- (0.10,2.55);
+\node[left] at (0.00,2.55) {$3$};
+\draw (0.00,3.56) -- (0.10,3.56);
+\node[left] at (0.00,3.56) {$4$};
+\draw (0.00,4.58) -- (0.10,4.58);
+\node[left] at (0.00,4.58) {$5$};
+\draw (0.00,5.60) -- (0.10,5.60);
+\node[left] at (0.00,5.60) {$6$};
+\node at (5.50,-0.75) {$a/\sqrt c$};
+\node[rotate=90] at (-1.25,2.80) {$a$ times the bound};
+\draw[densely dashed] plot coordinates {(0.000,0.509) (0.137,0.563) (0.275,0.617) (0.412,0.671) (0.550,0.725) (0.688,0.779) (0.825,0.833) (0.963,0.887) (1.100,0.941) (1.238,0.995) (1.375,1.049) (1.512,1.103) (1.650,1.157) (1.788,1.211) (1.925,1.265) (2.062,1.319) (2.200,1.373) (2.337,1.427) (2.475,1.481) (2.613,1.535) (2.750,1.589) (2.888,1.643) (3.025,1.697) (3.163,1.751) (3.300,1.805) (3.438,1.859) (3.575,1.913) (3.712,1.967) (3.850,2.021) (3.987,2.075) (4.125,2.129) (4.263,2.183) (4.400,2.237) (4.538,2.291) (4.675,2.345) (4.812,2.399) (4.950,2.453) (5.087,2.507) (5.225,2.561) (5.362,2.615) (5.500,2.669) (5.638,2.723) (5.775,2.777) (5.912,2.831) (6.050,2.885) (6.188,2.939) (6.325,2.993) (6.463,3.047) (6.600,3.101) (6.737,3.155) (6.875,3.209) (7.013,3.263) (7.150,3.317) (7.287,3.371) (7.425,3.425) (7.562,3.479) (7.700,3.533) (7.838,3.587) (7.975,3.641) (8.112,3.695) (8.250,3.749) (8.388,3.803) (8.525,3.857) (8.662,3.911) (8.800,3.965) (8.938,4.019) (9.075,4.073) (9.213,4.127) (9.350,4.181) (9.487,4.235) (9.625,4.289) (9.763,4.343) (9.900,4.397) (10.037,4.451) (10.175,4.505) (10.312,4.559) (10.450,4.613) (10.588,4.667) (10.725,4.721) (10.862,4.775) (11.000,4.829)};
+\draw[densely dashed] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {$a(1/a+\sqrt{2/c})$};
+\draw[densely dotted] plot coordinates {(0.000,0.931) (0.137,0.969) (0.275,1.007) (0.412,1.045) (0.550,1.084) (0.688,1.122) (0.825,1.160) (0.963,1.198) (1.100,1.236) (1.238,1.274) (1.375,1.313) (1.512,1.351) (1.650,1.389) (1.788,1.427) (1.925,1.465) (2.062,1.504) (2.200,1.542) (2.337,1.580) (2.475,1.618) (2.613,1.656) (2.750,1.694) (2.888,1.733) (3.025,1.771) (3.163,1.809) (3.300,1.847) (3.438,1.885) (3.575,1.924) (3.712,1.962) (3.850,2.000) (3.987,2.038) (4.125,2.076) (4.263,2.114) (4.400,2.153) (4.538,2.191) (4.675,2.229) (4.812,2.267) (4.950,2.305) (5.087,2.344) (5.225,2.382) (5.362,2.420) (5.500,2.458) (5.638,2.496) (5.775,2.534) (5.912,2.573) (6.050,2.611) (6.188,2.649) (6.325,2.687) (6.463,2.725) (6.600,2.764) (6.737,2.802) (6.875,2.840) (7.013,2.878) (7.150,2.916) (7.287,2.954) (7.425,2.993) (7.562,3.031) (7.700,3.069) (7.838,3.107) (7.975,3.145) (8.112,3.184) (8.250,3.222) (8.388,3.260) (8.525,3.298) (8.662,3.336) (8.800,3.374) (8.938,3.413) (9.075,3.451) (9.213,3.489) (9.350,3.527) (9.487,3.565) (9.625,3.604) (9.763,3.642) (9.900,3.680) (10.037,3.718) (10.175,3.756) (10.312,3.794) (10.450,3.833) (10.588,3.871) (10.725,3.909) (10.862,3.947) (11.000,3.985)};
+\draw[densely dotted] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {$a(\sqrt2/a+1/\sqrt c)$};
+\draw[very thick] plot coordinates {(0.000,0.509) (0.137,0.563) (0.275,0.617) (0.412,0.671) (0.550,0.725) (0.688,0.779) (0.825,0.833) (0.963,0.887) (1.100,0.941) (1.238,0.995) (1.375,1.049) (1.512,1.103) (1.650,1.157) (1.788,1.211) (1.925,1.265) (2.062,1.319) (2.200,1.373) (2.337,1.427) (2.475,1.481) (2.613,1.535) (2.750,1.589) (2.888,1.643) (3.025,1.697) (3.163,1.751) (3.300,1.805) (3.438,1.859) (3.575,1.913) (3.712,1.962) (3.850,2.000) (3.987,2.038) (4.125,2.076) (4.263,2.114) (4.400,2.153) (4.538,2.191) (4.675,2.229) (4.812,2.267) (4.950,2.305) (5.087,2.344) (5.225,2.382) (5.362,2.420) (5.500,2.458) (5.638,2.496) (5.775,2.534) (5.912,2.573) (6.050,2.611) (6.188,2.649) (6.325,2.687) (6.463,2.725) (6.600,2.764) (6.737,2.802) (6.875,2.840) (7.013,2.878) (7.150,2.916) (7.287,2.954) (7.425,2.993) (7.562,3.031) (7.700,3.069) (7.838,3.107) (7.975,3.145) (8.112,3.184) (8.250,3.222) (8.388,3.260) (8.525,3.298) (8.662,3.336) (8.800,3.374) (8.938,3.413) (9.075,3.451) (9.213,3.489) (9.350,3.527) (9.487,3.565) (9.625,3.604) (9.763,3.642) (9.900,3.680) (10.037,3.718) (10.175,3.756) (10.312,3.794) (10.450,3.833) (10.588,3.871) (10.725,3.909) (10.862,3.947) (11.000,3.985)};
+\draw[very thick] (0.80,-2.25) -- (1.80,-2.25);
+\node[right] at (1.90,-2.25) {$a\kappa$, the smaller of the two};
+\draw[solid] plot coordinates {(0.000,0.509) (0.137,0.547) (0.275,0.585) (0.412,0.624) (0.550,0.662) (0.688,0.700) (0.825,0.738) (0.963,0.776) (1.100,0.815) (1.238,0.853) (1.375,0.891) (1.512,0.929) (1.650,0.967) (1.788,1.005) (1.925,1.044) (2.062,1.082) (2.200,1.120) (2.337,1.158) (2.475,1.196) (2.613,1.235) (2.750,1.273) (2.888,1.311) (3.025,1.349) (3.163,1.387) (3.300,1.425) (3.438,1.464) (3.575,1.502) (3.712,1.540) (3.850,1.578) (3.987,1.616) (4.125,1.655) (4.263,1.693) (4.400,1.731) (4.538,1.769) (4.675,1.807) (4.812,1.845) (4.950,1.884) (5.087,1.922) (5.225,1.960) (5.362,1.998) (5.500,2.036) (5.638,2.075) (5.775,2.113) (5.912,2.151) (6.050,2.189) (6.188,2.227) (6.325,2.265) (6.463,2.304) (6.600,2.342) (6.737,2.380) (6.875,2.418) (7.013,2.456) (7.150,2.495) (7.287,2.533) (7.425,2.571) (7.562,2.609) (7.700,2.647) (7.838,2.685) (7.975,2.724) (8.112,2.762) (8.250,2.800) (8.388,2.838) (8.525,2.876) (8.662,2.915) (8.800,2.953) (8.938,2.991) (9.075,3.029) (9.213,3.067) (9.350,3.105) (9.487,3.144) (9.625,3.182) (9.763,3.220) (9.900,3.258) (10.037,3.296) (10.175,3.335) (10.312,3.373) (10.450,3.411) (10.588,3.449) (10.725,3.487) (10.862,3.525) (11.000,3.564)};
+\draw[solid] (0.80,-2.70) -- (1.80,-2.70);
+\node[right] at (1.90,-2.70) {$a(1/a+1/\sqrt c)$, not proved here};
+\end{tikzpicture}
+\caption{The quantity $a\kappa$ of Theorem~\ref{thm:haar} against $a/\sqrt c$. It tends to $1$ for a hole much larger than $a^2$.}\label{fig:kappa}
+\end{figure}
+
+
+\begin{cor}\label{cor:cost}
+Let $U$ be Haar random, $c\to\infty$ and $(\ln c)/b\to0$. A decoder with fidelity $F$ uses at least
+\begin{equation}\label{eq:cost}
+T\ge\frac{\arcsin\sqrt F-\arcsin(1/a)}{\sqrt2\,\kappa}\,\sqrt{1-\kappa^2/2}\,(1-o(1))
+\end{equation}
+calls, with $\kappa$ as in Theorem~\ref{thm:haar}. If $c/a^2\to\infty$ and $F\to1$, then $\kappa=(1+o(1))/a$, and if also $a\to\infty$ this is $T\ge(1-o(1))\,\pi a/(2\sqrt2)$. Here we used $\arccos(1-p)\le\sqrt{2p}/\sqrt{1-p/2}$, which follows from $\arcsin y\le y/\sqrt{1-y^2}$.
+\end{cor}
+
+For a Haar random $U$ and late radiation $d\gg a$, the decoder of Yoshida and Kitaev makes one call to $U^*$, then repeats a pair of calls $U^{\mathsf T}$ and $U^*$ with two reflections in between. After an odd number $T$ of calls its fidelity is close to \phantomsection\label{def:theta}$\sin^2(T\theta)$ with $\sin\theta=1/a$ (Section~\ref{sec:numerics}). It reaches fidelity close to one after about $\pi a/2$ calls. Corollary~\ref{cor:cost} says that about $\pi a/(2\sqrt2)$ calls are necessary. So the decoder is optimal up to a factor that tends to $\sqrt2$: per call it turns the state by $1/a$, and Theorem~\ref{thm:general} allows about $\sqrt2/a$. Figure~\ref{fig:diarysize} shows the two counts side by side.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$4$};
+\draw (1.83,0.00) -- (1.83,0.10);
+\node[below] at (1.83,0.00) {$8$};
+\draw (3.67,0.00) -- (3.67,0.10);
+\node[below] at (3.67,0.00) {$16$};
+\draw (5.50,0.00) -- (5.50,0.10);
+\node[below] at (5.50,0.00) {$32$};
+\draw (7.33,0.00) -- (7.33,0.10);
+\node[below] at (7.33,0.00) {$64$};
+\draw (9.17,0.00) -- (9.17,0.10);
+\node[below] at (9.17,0.00) {$128$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$256$};
+\draw (0.00,0.00) -- (0.10,0.00);
+\node[left] at (0.00,0.00) {$1$};
+\draw (0.00,1.24) -- (0.10,1.24);
+\node[left] at (0.00,1.24) {$4$};
+\draw (0.00,2.49) -- (0.10,2.49);
+\node[left] at (0.00,2.49) {$16$};
+\draw (0.00,3.73) -- (0.10,3.73);
+\node[left] at (0.00,3.73) {$64$};
+\draw (0.00,4.98) -- (0.10,4.98);
+\node[left] at (0.00,4.98) {$256$};
+\node at (5.50,-0.75) {$a$ (logarithmic scale)};
+\node[rotate=90] at (-1.25,2.80) {calls (logarithmic scale)};
+\draw[densely dotted] plot coordinates {(0.000,1.581) (0.138,1.629) (0.275,1.676) (0.413,1.724) (0.550,1.771) (0.688,1.818) (0.825,1.866) (0.962,1.913) (1.100,1.960) (1.237,2.007) (1.375,2.054) (1.513,2.101) (1.650,2.148) (1.788,2.195) (1.925,2.242) (2.062,2.289) (2.200,2.336) (2.337,2.382) (2.475,2.429) (2.612,2.476) (2.750,2.523) (2.888,2.570) (3.025,2.616) (3.163,2.663) (3.300,2.710) (3.438,2.757) (3.575,2.803) (3.713,2.850) (3.850,2.897) (3.987,2.944) (4.125,2.990) (4.263,3.037) (4.400,3.084) (4.537,3.130) (4.675,3.177) (4.812,3.224) (4.950,3.270) (5.088,3.317) (5.225,3.364) (5.362,3.411) (5.500,3.457) (5.638,3.504) (5.775,3.551) (5.912,3.597) (6.050,3.644) (6.188,3.691) (6.325,3.737) (6.463,3.784) (6.600,3.831) (6.737,3.877) (6.875,3.924) (7.013,3.971) (7.150,4.017) (7.287,4.064) (7.425,4.111) (7.562,4.157) (7.700,4.204) (7.838,4.251) (7.975,4.297) (8.112,4.344) (8.250,4.391) (8.388,4.437) (8.525,4.484) (8.662,4.531) (8.800,4.577) (8.938,4.624) (9.075,4.671) (9.213,4.717) (9.350,4.764) (9.487,4.811) (9.625,4.857) (9.763,4.904) (9.900,4.951) (10.037,4.997) (10.175,5.044) (10.312,5.091) (10.450,5.137) (10.588,5.184) (10.725,5.231) (10.862,5.277) (11.000,5.324)};
+\draw[densely dotted] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {$\arcsin\sqrt{0.99}/\theta$, the decoder of Yoshida and Kitaev};
+\draw[thick] plot coordinates {(0.000,1.096) (0.138,1.154) (0.275,1.211) (0.413,1.267) (0.550,1.322) (0.688,1.377) (0.825,1.432) (0.962,1.486) (1.100,1.539) (1.237,1.593) (1.375,1.645) (1.513,1.698) (1.650,1.749) (1.788,1.801) (1.925,1.853) (2.062,1.904) (2.200,1.954) (2.337,2.005) (2.475,2.055) (2.612,2.105) (2.750,2.155) (2.888,2.205) (3.025,2.255) (3.163,2.304) (3.300,2.353) (3.438,2.403) (3.575,2.452) (3.713,2.500) (3.850,2.549) (3.987,2.598) (4.125,2.646) (4.263,2.695) (4.400,2.743) (4.537,2.791) (4.675,2.839) (4.812,2.887) (4.950,2.935) (5.088,2.983) (5.225,3.031) (5.362,3.079) (5.500,3.127) (5.638,3.174) (5.775,3.222) (5.912,3.270) (6.050,3.317) (6.188,3.365) (6.325,3.412) (6.463,3.459) (6.600,3.507) (6.737,3.554) (6.875,3.601) (7.013,3.649) (7.150,3.696) (7.287,3.743) (7.425,3.790) (7.562,3.837) (7.700,3.885) (7.838,3.932) (7.975,3.979) (8.112,4.026) (8.250,4.073) (8.388,4.120) (8.525,4.167) (8.662,4.214) (8.800,4.261) (8.938,4.308) (9.075,4.355) (9.213,4.402) (9.350,4.448) (9.487,4.495) (9.625,4.542) (9.763,4.589) (9.900,4.636) (10.037,4.683) (10.175,4.730) (10.312,4.776) (10.450,4.823) (10.588,4.870) (10.725,4.917) (10.862,4.964) (11.000,5.011)};
+\draw[thick] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {lower bound~\eqref{eq:cost} with $\kappa=1/a$};
+\end{tikzpicture}
+\caption{Calls for fidelity $0.99$ against the number $a$ of states of the diary, for $c$ much larger than $a^2$ (leading terms). Both grow linearly in $a$.}\label{fig:diarysize}
+\end{figure}
+
+
+The bound~\eqref{eq:cost} grows like $\min(a,\sqrt c)$. When the hole is small, $c<a^2$, it only asks for $\sqrt c$ calls. We do not know whether a decoder can then do better than $a$ (Section~\ref{sec:open}). Figure~\ref{fig:holesize} shows the two regimes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$2^{4}$};
+\draw (2.20,0.00) -- (2.20,0.10);
+\node[below] at (2.20,0.00) {$2^{8}$};
+\draw (4.40,0.00) -- (4.40,0.10);
+\node[below] at (4.40,0.00) {$2^{12}$};
+\draw (6.60,0.00) -- (6.60,0.10);
+\node[below] at (6.60,0.00) {$2^{16}$};
+\draw (8.80,0.00) -- (8.80,0.10);
+\node[below] at (8.80,0.00) {$2^{20}$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$2^{24}$};
+\draw (0.00,0.00) -- (0.10,0.00);
+\node[left] at (0.00,0.00) {$0$};
+\draw (0.00,1.27) -- (0.10,1.27);
+\node[left] at (0.00,1.27) {$25$};
+\draw (0.00,2.55) -- (0.10,2.55);
+\node[left] at (0.00,2.55) {$50$};
+\draw (0.00,3.82) -- (0.10,3.82);
+\node[left] at (0.00,3.82) {$75$};
+\draw (0.00,5.09) -- (0.10,5.09);
+\node[left] at (0.00,5.09) {$100$};
+\node at (5.50,-0.75) {$c$};
+\node[rotate=90] at (-1.25,2.80) {calls};
+\draw[thick] plot coordinates {(0.000,0.189) (0.138,0.205) (0.275,0.222) (0.412,0.241) (0.550,0.261) (0.688,0.282) (0.825,0.305) (0.962,0.329) (1.100,0.354) (1.238,0.381) (1.375,0.410) (1.513,0.441) (1.650,0.473) (1.788,0.506) (1.925,0.542) (2.062,0.579) (2.200,0.618) (2.337,0.659) (2.475,0.701) (2.612,0.744) (2.750,0.789) (2.888,0.836) (3.025,0.883) (3.162,0.932) (3.300,0.981) (3.438,1.031) (3.575,1.082) (3.713,1.133) (3.850,1.185) (3.987,1.236) (4.125,1.287) (4.263,1.338) (4.400,1.388) (4.537,1.459) (4.675,1.531) (4.812,1.603) (4.950,1.676) (5.088,1.748) (5.225,1.821) (5.362,1.892) (5.500,1.963) (5.637,2.033) (5.775,2.102) (5.912,2.169) (6.050,2.234) (6.188,2.298) (6.325,2.360) (6.463,2.419) (6.600,2.476) (6.738,2.531) (6.875,2.584) (7.012,2.634) (7.150,2.681) (7.287,2.727) (7.425,2.770) (7.562,2.810) (7.700,2.848) (7.838,2.884) (7.975,2.918) (8.113,2.950) (8.250,2.979) (8.387,3.007) (8.525,3.033) (8.662,3.057) (8.800,3.080) (8.938,3.101) (9.075,3.120) (9.213,3.138) (9.350,3.155) (9.488,3.170) (9.625,3.185) (9.762,3.198) (9.900,3.210) (10.037,3.221) (10.175,3.232) (10.312,3.241) (10.450,3.250) (10.588,3.259) (10.725,3.266) (10.863,3.273) (11.000,3.279)};
+\draw[thick] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {lower bound~\eqref{eq:cost}, leading term};
+\draw[densely dashed] plot coordinates {(0.000,3.619) (0.138,3.619) (0.275,3.619) (0.412,3.619) (0.550,3.619) (0.688,3.619) (0.825,3.619) (0.962,3.619) (1.100,3.619) (1.238,3.619) (1.375,3.619) (1.513,3.619) (1.650,3.619) (1.788,3.619) (1.925,3.619) (2.062,3.619) (2.200,3.619) (2.337,3.619) (2.475,3.619) (2.612,3.619) (2.750,3.619) (2.888,3.619) (3.025,3.619) (3.162,3.619) (3.300,3.619) (3.438,3.619) (3.575,3.619) (3.713,3.619) (3.850,3.619) (3.987,3.619) (4.125,3.619) (4.263,3.619) (4.400,3.619) (4.537,3.619) (4.675,3.619) (4.812,3.619) (4.950,3.619) (5.088,3.619) (5.225,3.619) (5.362,3.619) (5.500,3.619) (5.637,3.619) (5.775,3.619) (5.912,3.619) (6.050,3.619) (6.188,3.619) (6.325,3.619) (6.463,3.619) (6.600,3.619) (6.738,3.619) (6.875,3.619) (7.012,3.619) (7.150,3.619) (7.287,3.619) (7.425,3.619) (7.562,3.619) (7.700,3.619) (7.838,3.619) (7.975,3.619) (8.113,3.619) (8.250,3.619) (8.387,3.619) (8.525,3.619) (8.662,3.619) (8.800,3.619) (8.938,3.619) (9.075,3.619) (9.213,3.619) (9.350,3.619) (9.488,3.619) (9.625,3.619) (9.762,3.619) (9.900,3.619) (10.037,3.619) (10.175,3.619) (10.312,3.619) (10.450,3.619) (10.588,3.619) (10.725,3.619) (10.863,3.619) (11.000,3.619)};
+\draw[densely dashed] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {$\pi a/(2\sqrt2)$, lower bound as $F\to1$};
+\draw[densely dotted] plot coordinates {(0.000,5.118) (0.138,5.118) (0.275,5.118) (0.412,5.118) (0.550,5.118) (0.688,5.118) (0.825,5.118) (0.962,5.118) (1.100,5.118) (1.238,5.118) (1.375,5.118) (1.513,5.118) (1.650,5.118) (1.788,5.118) (1.925,5.118) (2.062,5.118) (2.200,5.118) (2.337,5.118) (2.475,5.118) (2.612,5.118) (2.750,5.118) (2.888,5.118) (3.025,5.118) (3.162,5.118) (3.300,5.118) (3.438,5.118) (3.575,5.118) (3.713,5.118) (3.850,5.118) (3.987,5.118) (4.125,5.118) (4.263,5.118) (4.400,5.118) (4.537,5.118) (4.675,5.118) (4.812,5.118) (4.950,5.118) (5.088,5.118) (5.225,5.118) (5.362,5.118) (5.500,5.118) (5.637,5.118) (5.775,5.118) (5.912,5.118) (6.050,5.118) (6.188,5.118) (6.325,5.118) (6.463,5.118) (6.600,5.118) (6.738,5.118) (6.875,5.118) (7.012,5.118) (7.150,5.118) (7.287,5.118) (7.425,5.118) (7.562,5.118) (7.700,5.118) (7.838,5.118) (7.975,5.118) (8.113,5.118) (8.250,5.118) (8.387,5.118) (8.525,5.118) (8.662,5.118) (8.800,5.118) (8.938,5.118) (9.075,5.118) (9.213,5.118) (9.350,5.118) (9.488,5.118) (9.625,5.118) (9.762,5.118) (9.900,5.118) (10.037,5.118) (10.175,5.118) (10.312,5.118) (10.450,5.118) (10.588,5.118) (10.725,5.118) (10.863,5.118) (11.000,5.118)};
+\draw[densely dotted] (0.80,-2.25) -- (1.80,-2.25);
+\node[right] at (1.90,-2.25) {$\pi a/2$, Yoshida and Kitaev as $F\to1$};
+\end{tikzpicture}
+\caption{Calls needed for fidelity $0.99$ with $a=64$, as the remaining hole grows ($b$ so large that $(\ln c)/b$ is negligible). The lower bound grows like $\sqrt c$ and levels off once $c$ passes $a^2=2^{12}$.}\label{fig:holesize}
+\end{figure}
+
+
+\section{The bound for every unitary}\label{sec:general}
+
+\begin{lem}\label{lem:cond}
+In the state~\eqref{eq:state}, measuring $C$ in the basis $\{|x\rangle\}$ gives each $x$ with probability $1/c$. Given $x$, the state of $D\otimes R\otimes B'$ is $\psi_x=\sqrt c\,(\langle x|\otimes1)\Psi$, a unit vector. The state of $R\otimes B'$ is $\frac c{ab}Q_x^{\mathsf T}$, that of $B'$ is~\eqref{eq:rhox}, and $\frac1c\sum_x\frac c{ab}Q_x^{\mathsf T}=\frac1{ab}1_{RB'}$.
+\end{lem}
+
+\begin{proof}
+The product $\Phi_{RA}\otimes\Phi_{BB'}$ is a maximally entangled state of $AB$ with $RB'$, both of dimension $ab$. \phantomsection\label{def:K}For an operator $K$ from $AB$ to another space, the vector $(K\otimes1)\Phi$ has the reduced state $\frac1{ab}(K^\dagger K)^{\mathsf T}$ on $RB'$. With $K=\sqrt c\,(\langle x|\otimes1_D)U$ we get $K^\dagger K=cQ_x$. Its trace is $cd$, so $\|\psi_x\|^2=cd/(ab)=1$, and the probability of $x$ is $\|(\langle x|\otimes1)\Psi\|^2=1/c$. Taking the partial trace over $R$ is the partial trace over $A$ before the transpose. Finally $\sum_xQ_x=1$.
+\end{proof}
+Figure~\ref{fig:partial} draws the operator $\operatorname{Tr}_AQ_x$ that appears here.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (2.50,0.20) rectangle (3.50,1.80); \node at (3.00,1.00) {$U$};
+\draw (7.50,0.20) rectangle (8.50,1.80); \node at (8.00,1.00) {$U^\dagger$};
+\draw (0.60,0.60) -- (2.50,0.60);
+\draw (8.50,0.60) -- (10.40,0.60);
+\node[left] at (0.55,0.60) {$B$};
+\node[right] at (10.45,0.60) {$B$};
+\draw (4.25,1.12) rectangle (4.95,1.67); \node at (4.60,1.40) {$\langle x|$};
+\draw (6.05,1.12) rectangle (6.75,1.67); \node at (6.40,1.40) {$|x\rangle$};
+\draw (3.50,1.40) -- (4.25,1.40);
+\draw (6.75,1.40) -- (7.50,1.40);
+\node at (3.85,1.65) {$C$};
+\node at (7.15,1.65) {$C$};
+\draw (3.50,0.60) -- (7.50,0.60);
+\node at (5.50,0.35) {$D$};
+\draw (2.5,1.4) -- (1.9,1.4) -- (1.9,2.4) -- (9.1,2.4) -- (9.1,1.4) -- (8.5,1.4);
+\node at (5.50,2.65) {$A$ (traced out)};
+\end{tikzpicture}
+\caption{The operator $\operatorname{Tr}_AQ_x$ on $B$, read from left to right in the order the maps act. Up to the factor $c/(ab)$ and a transpose it is the state~\eqref{eq:rhox} of the early radiation given $x$.}\label{fig:partial}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:general}]
+\emph{Step 1: the oracle.} Since the decoder knows $U_1$, a call to $U=YU_1$ is a call to $Y$ followed or preceded by the known unitary $U_1$, and the same holds for the other three kinds: $U^\dagger=U_1^\dagger Y^\dagger$, $U^*=Y^*U_1^*$, $U^{\mathsf T}=U_1^{\mathsf T}Y^{\mathsf T}$, and a controlled call to $U$ is a controlled call to $Y$ and a controlled call to $U_1$. So we may assume that every call is to one of $Y$, $Y^\dagger$, $Y^*$, $Y^{\mathsf T}$ or their controlled versions. Each of them has the form\phantomsection\label{def:block} $\sum_x|x\rangle\langle x|\otimes Z_x$, where $Z_x$ is $Y_x$, $Y_x^\dagger$, $Y_x^*$ or $Y_x^{\mathsf T}$, possibly controlled, because the projections $|x\rangle\langle x|$ are real. Figure~\ref{fig:split} shows the order of the two factors in each case.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node at (0.30,2.70) {$U$};
+\node at (1.30,2.70) {is};
+\draw (2.00,2.70) -- (2.80,2.70);
+\draw (2.80,2.38) rectangle (4.00,3.03); \node at (3.40,2.70) {$U_1$};
+\draw (4.00,2.70) -- (5.00,2.70);
+\draw (5.00,2.38) rectangle (6.20,3.03); \node at (5.60,2.70) {$Y$};
+\draw[->] (6.20,2.70) -- (7.00,2.70);
+\node at (0.30,1.80) {$U^\dagger$};
+\node at (1.30,1.80) {is};
+\draw (2.00,1.80) -- (2.80,1.80);
+\draw (2.80,1.48) rectangle (4.00,2.13); \node at (3.40,1.80) {$Y^\dagger$};
+\draw (4.00,1.80) -- (5.00,1.80);
+\draw (5.00,1.48) rectangle (6.20,2.13); \node at (5.60,1.80) {$U_1^\dagger$};
+\draw[->] (6.20,1.80) -- (7.00,1.80);
+\node at (0.30,0.90) {$U^*$};
+\node at (1.30,0.90) {is};
+\draw (2.00,0.90) -- (2.80,0.90);
+\draw (2.80,0.58) rectangle (4.00,1.23); \node at (3.40,0.90) {$U_1^*$};
+\draw (4.00,0.90) -- (5.00,0.90);
+\draw (5.00,0.58) rectangle (6.20,1.23); \node at (5.60,0.90) {$Y^*$};
+\draw[->] (6.20,0.90) -- (7.00,0.90);
+\node at (0.30,0.00) {$U^{\mathsf T}$};
+\node at (1.30,0.00) {is};
+\draw (2.00,0.00) -- (2.80,0.00);
+\draw (2.80,-0.33) rectangle (4.00,0.33); \node at (3.40,0.00) {$Y^{\mathsf T}$};
+\draw (4.00,0.00) -- (5.00,0.00);
+\draw (5.00,-0.33) rectangle (6.20,0.33); \node at (5.60,0.00) {$U_1^{\mathsf T}$};
+\draw[->] (6.20,0.00) -- (7.00,0.00);
+\end{tikzpicture}
+\caption{Step~1: each call to $U=YU_1$ is a call to $Y$ and a known unitary, applied from left to right in the order drawn.}\label{fig:split}
+\end{figure}
+
+
+\emph{Step 2: measure the hole.} The decoder never acts on $C$, so measuring $C$ at the start in the basis $\{|x\rangle\}$ changes neither $\rho_{RR'}$ nor $F$. By Lemma~\ref{lem:cond}, $x$ is uniform, and given $x$ the decoder starts from
+\begin{equation}\label{eq:start}
+(Y_x\otimes1_{RB'})\,\phi_x ,\qquad \phi_x=\sqrt c\,(\langle x|U_1\otimes1)\bigl(\Phi_{RA}\otimes\Phi_{BB'}\bigr),
+\end{equation}
+because $(\langle x|\otimes1)Y=Y_x(\langle x|\otimes1)$. Fix $x$ and $U_1$. Let $\Omega_t$ be the joint pure state of $R$, $B'$, $D$ and the workspace after the $t$-th call.
+
+\emph{Step 3: the hybrid run.}\phantomsection\label{def:hybrid}
+Let $\tilde Y=\sum_{x'}|x'\rangle\langle x'|\otimes\tilde Y_{x'}$ have independent Haar random blocks, independent of $x$, $U_1$ and $Y_x$. We may realize the dynamics as follows: $Y$ is $\tilde Y$ with the block $\tilde Y_x$ replaced by $Y_x$, the block that acts in~\eqref{eq:start}. This gives $x$ and $Y$ their joint law, because $x$ is uniform whatever $Y$ is. The hybrid run starts from the same state~\eqref{eq:start} but answers every call with $\tilde Y$ in place of $Y$, so it uses the same oracle for every $x$. Let $\Omega'_t$ be its states. The two runs are drawn in Figure~\ref{fig:runs}. In the hybrid run the unitary $Y_x$ appears only once, in~\eqref{eq:start}, and it is independent of the oracle $\tilde Y$. Averaged over $Y_x$, the start is $\frac1d1_D\otimes\sigma_x$, where $\sigma_x=\frac c{ab}Q_x^{\mathsf T}$ is the state of $RB'$ (Lemma~\ref{lem:cond}). The blocks of $\tilde Y$ are independent Haar random unitaries, so the law of the oracle does not depend on $x$. The decoder acts on $B'$, $D$ and its workspace only. Its final state, averaged over $x$, $Y_x$ and the oracle, is therefore $\mathbb E_{\tilde Y}(\mathrm{id}_R\otimes\mathcal N_{\tilde Y})(\frac1c\sum_x\sigma_x\otimes\frac1d1_D)$ for some channels $\mathcal N_{\tilde Y}$ from $B'D$ to $R'$, and $\frac1c\sum_x\sigma_x=\frac1{ab}1_{RB'}$. So the final state of $RR'$ in the hybrid run is $\frac1a1_R\otimes\tau$ for a state $\tau$, and its fidelity with $\Phi_{RR'}$ is $1/a^2$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node at (-1.90,1.50) {real};
+\node[left] at (-0.20,1.50) {$Y_x\phi_x$};
+\draw[->] (-0.10,1.50) -- (10.90,1.50);
+\draw[fill=white] (0.25,1.15) rectangle (0.95,1.85); \node at (0.60,1.50) {$V_0$};
+\draw[fill=white] (2.65,1.15) rectangle (3.35,1.85); \node at (3.00,1.50) {$V_1$};
+\draw[fill=white] (7.85,1.15) rectangle (8.55,1.85); \node at (8.20,1.50) {$V_T$};
+\draw[fill=white] (1.40,1.15) rectangle (2.20,1.85); \node at (1.80,1.50) {$Y$};
+\draw[fill=white] (3.80,1.15) rectangle (4.60,1.85); \node at (4.20,1.50) {$Y$};
+\draw[fill=white] (6.60,1.15) rectangle (7.40,1.85); \node at (7.00,1.50) {$Y$};
+\draw[fill=white,draw=white] (5.2,1.10) rectangle (6.0,1.90); \node at (5.6,1.50) {$\cdots$};
+\node[right] at (11.00,1.50) {$\Omega_T$};
+\node at (-1.90,0.00) {hybrid};
+\node[left] at (-0.20,0.00) {$Y_x\phi_x$};
+\draw[->] (-0.10,0.00) -- (10.90,0.00);
+\draw[fill=white] (0.25,-0.35) rectangle (0.95,0.35); \node at (0.60,0.00) {$V_0$};
+\draw[fill=white] (2.65,-0.35) rectangle (3.35,0.35); \node at (3.00,0.00) {$V_1$};
+\draw[fill=white] (7.85,-0.35) rectangle (8.55,0.35); \node at (8.20,0.00) {$V_T$};
+\draw[fill=white] (1.40,-0.35) rectangle (2.20,0.35); \node at (1.80,0.00) {$\tilde Y$};
+\draw[fill=white] (3.80,-0.35) rectangle (4.60,0.35); \node at (4.20,0.00) {$\tilde Y$};
+\draw[fill=white] (6.60,-0.35) rectangle (7.40,0.35); \node at (7.00,0.00) {$\tilde Y$};
+\draw[fill=white,draw=white] (5.2,-0.40) rectangle (6.0,0.40); \node at (5.6,0.00) {$\cdots$};
+\node[right] at (11.00,0.00) {$\Omega'_T$};
+\end{tikzpicture}
+\caption{Step~3: the two runs start from the same vector and use the same unitaries $V_t$. The real run calls $Y$, which is $\tilde Y$ with the block $\tilde Y_x$ replaced by $Y_x$; the hybrid run calls $\tilde Y$.}\label{fig:runs}
+\end{figure}
+
+\emph{Step 4: the two runs stay close.}\phantomsection\label{def:phase} Let $\Pi_t$ be the projection onto the states in which the oracle register of the $t$-th call has $C$-part $|x\rangle$ (and, for a controlled call, the control is on). The oracles differ only there, and both commute with $\Pi_t$, so $O_t-\tilde O_t=(O_t-\tilde O_t)\Pi_t$. Answering the calls before the $t$-th with $\tilde Y$ and the later ones with $Y$, and summing over $t$,
+\begin{equation}\label{eq:bbbv}
+\Omega_T-\Omega'_T=\sum_{t=1}^TW_t\,(O_t-\tilde O_t)\Pi_t\Omega'_{t-1}
+\end{equation}
+with unitaries $W_t$, where $\Omega'_{t-1}$ is taken just before the $t$-th call. This is the hybrid argument of~\cite{BBBV97}. Each term satisfies
+\[
+\mathbb E\|(O_t-\tilde O_t)\Pi_t\Omega'_{t-1}\|^2=2\,\mathbb E\|\Pi_t\Omega'_{t-1}\|^2 .
+\]
+Indeed, the left side without $\mathbb E$ is $2\|\Pi_t\Omega'_{t-1}\|^2-2\operatorname{Re}\langle O_t\Pi_t\Omega'_{t-1},\tilde O_t\Pi_t\Omega'_{t-1}\rangle$. \phantomsection\label{def:beta}Replace $Y_x$ by $e^{i\beta}Y_x$, which does not change its law. The hybrid states pick up the factor $e^{i\beta}$, because $Y_x$ enters them only through~\eqref{eq:start}. On the range of $\Pi_t$ the real oracle picks up $e^{i\beta}$ or $e^{-i\beta}$, and the hybrid oracle does not change. So the cross term picks up $e^{\mp i\beta}$, and its average over $\beta$ is zero.
+
+\emph{Step 5: the weight on $x$ is a guess.}\phantomsection\label{def:weight}
+In the hybrid run, $\|\Pi_t\Omega'_{t-1}\|^2$ is the probability that a measurement of the $C$-part of the $t$-th oracle register gives $x$. It is linear in the starting state, so its average over $Y_x$ is computed from the start $\frac1d1_D\otimes\sigma_x$. The operations before the $t$-th call are fixed by $\tilde Y$ and do not depend on $x$, so this probability equals $\operatorname{Tr}M_x(\rho_x\otimes\frac1d1_D)$ for a measurement $\{M_x\}$ on $B'D$ that depends on $\tilde Y$ but not on $x$. A measurement on $B'D$ with $D$ in a fixed state independent of $x$ is a measurement on $B'$. Hence
+\begin{equation}\label{eq:weight}
+\frac1c\sum_x\mathbb E_{Y_x}\|\Pi_t\Omega'_{t-1}\|^2\le p_{\mathrm{guess}}(U_1)
+\end{equation}
+for every fixed $\tilde Y$.
+
+\emph{Step 6: conclusion.}\phantomsection\label{def:run} Let $P$ be the projection onto $\Phi_{RR'}$, so that $F=\mathbb E\|P\Omega_T\|^2$. We work in the real Hilbert space of random vectors with inner product $\operatorname{Re}\mathbb E\langle u,v\rangle$, where $\mathbb E$ includes the average over $x$. All runs are unit vectors there, and $\angle(u,v)=\arccos\operatorname{Re}\mathbb E\langle u,v\rangle$ is a metric on the unit sphere. Let $K_t=W_t\tilde O_t\Omega'_{t-1}$ be the run that answers the first $t$ calls with $\tilde Y$ and the later ones with $Y$, so that $K_{t-1}=W_tO_t\Omega'_{t-1}$, $K_0=\Omega_T$ and $K_T=\Omega'_T$. Figure~\ref{fig:chain} shows the chain for $T=3$. The two oracles commute with $\Pi_t$ and agree outside its range, and the cross term of Step~4 has mean zero, so
+\[
+\operatorname{Re}\mathbb E\langle K_{t-1},K_t\rangle=\mathbb E\|(1-\Pi_t)\Omega'_{t-1}\|^2+\operatorname{Re}\mathbb E\langle O_t\Pi_t\Omega'_{t-1},\tilde O_t\Pi_t\Omega'_{t-1}\rangle=1-\mathbb E\|\Pi_t\Omega'_{t-1}\|^2\ge1-p_{\mathrm{guess}}(U_1)
+\]
+by~\eqref{eq:weight}. Hence $\angle(\Omega_T,\Omega'_T)\le\sum_t\angle(K_{t-1},K_t)\le T\arccos\bigl(1-p_{\mathrm{guess}}(U_1)\bigr)$. The angle between a unit vector $u$ and the subspace of vectors with values in the range of $P$ is $\arccos\sqrt{\mathbb E\|Pu\|^2}$, and it changes by at most $\angle(u,v)$ from $u$ to $v$. Since $\mathbb E\|P\Omega'_T\|^2=1/a^2$,
+\begin{equation}\label{eq:end}
+\arccos\sqrt F\ge\arccos\frac1a-T\arccos\bigl(1-p_{\mathrm{guess}}(U_1)\bigr) ,
+\end{equation}
+which is~\eqref{eq:main}. If $U_1$ is random, the same lines hold with $p_{\mathrm{guess}}$ averaged over $U_1$, because~\eqref{eq:weight} is linear in it.
+\end{proof}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node at (0.00,3.60) {$K_0$};
+\draw (1.10,3.30) rectangle (2.10,3.90); \node at (1.60,3.60) {$Y$};
+\draw (2.60,3.30) rectangle (3.60,3.90); \node at (3.10,3.60) {$Y$};
+\draw (4.10,3.30) rectangle (5.10,3.90); \node at (4.60,3.60) {$Y$};
+\node at (0.00,2.40) {$K_1$};
+\draw (1.10,2.10) rectangle (2.10,2.70); \node at (1.60,2.40) {$\tilde Y$};
+\draw (2.60,2.10) rectangle (3.60,2.70); \node at (3.10,2.40) {$Y$};
+\draw (4.10,2.10) rectangle (5.10,2.70); \node at (4.60,2.40) {$Y$};
+\node at (0.00,1.20) {$K_2$};
+\draw (1.10,0.90) rectangle (2.10,1.50); \node at (1.60,1.20) {$\tilde Y$};
+\draw (2.60,0.90) rectangle (3.60,1.50); \node at (3.10,1.20) {$\tilde Y$};
+\draw (4.10,0.90) rectangle (5.10,1.50); \node at (4.60,1.20) {$Y$};
+\node at (0.00,0.00) {$K_3$};
+\draw (1.10,-0.30) rectangle (2.10,0.30); \node at (1.60,0.00) {$\tilde Y$};
+\draw (2.60,-0.30) rectangle (3.60,0.30); \node at (3.10,0.00) {$\tilde Y$};
+\draw (4.10,-0.30) rectangle (5.10,0.30); \node at (4.60,0.00) {$\tilde Y$};
+\node[right] at (6.00,3.60) {$=\Omega_T$};
+\node[right] at (6.00,0.00) {$=\Omega'_T$};
+\draw[<->] (0.00,3.25) -- (0.00,2.75);
+\node[right] at (7.40,3.00) {angle at most $\arccos(1-p_{\mathrm{guess}})$};
+\draw[densely dotted] (1.00,3.00) -- (7.20,3.00);
+\draw[<->] (0.00,2.05) -- (0.00,1.55);
+\node[right] at (7.40,1.80) {angle at most $\arccos(1-p_{\mathrm{guess}})$};
+\draw[densely dotted] (1.00,1.80) -- (7.20,1.80);
+\draw[<->] (0.00,0.85) -- (0.00,0.35);
+\node[right] at (7.40,0.60) {angle at most $\arccos(1-p_{\mathrm{guess}})$};
+\draw[densely dotted] (1.00,0.60) -- (7.20,0.60);
+\end{tikzpicture}
+\caption{Step~6 for $T=3$: the run $K_t$ answers the first $t$ calls with $\tilde Y$ and the rest with $Y$. Neighbouring runs differ in one call, so the angle between them is at most $\arccos(1-p_{\mathrm{guess}})$.}\label{fig:chain}
+\end{figure}
+Figure~\ref{fig:angles} shows how the two angles combine in the last line.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw[thick] (0,0) -- (7.0,0); \node[right] at (7.0,0) {range of $P$};
+\draw[->] (0,0) -- (70.5:5.0); \node[above] at (70.5:5.0) {$\Omega'_T$};
+\draw[->] (0,0) -- (34.0:5.0); \node[above right] at (34.0:5.0) {$\Omega_T$};
+\draw (34.0:3.6) arc (34.0:70.5:3.6);
+\node[right] at (4.6,4.4) {at most $T\arccos(1-p_{\mathrm{guess}})$}; \draw[densely dotted] (52.3:3.6) -- (4.6,4.4);
+\draw (0:2.2) arc (0:34.0:2.2); \node[right] at (17.0:2.3) {$\arccos\sqrt F$};
+\draw (0:1.0) arc (0:70.5:1.0); \node[left] at (-0.4,0.9) {$\arccos\frac1a$}; \draw[densely dotted] (-0.4,0.9) -- (55:1.0);
+\end{tikzpicture}
+\caption{The last line of the proof. The hybrid run $\Omega'_T$ makes the angle $\arccos(1/a)$ with the range of $P$, and the real run $\Omega_T$ is within $T\arccos(1-p_{\mathrm{guess}})$ of $\Omega'_T$ (angles drawn in a plane).}\label{fig:angles}
+\end{figure}
+
+The bound $p_{\mathrm{guess}}\ge1/c$ always holds, so~\eqref{eq:main} never gives more than $T\gtrsim\sqrt c$. This is the price of a hybrid argument that removes one block of the oracle. The early radiation pins down $x$ only through $b$ dimensions, and the elementary bound
+\begin{equation}\label{eq:pg-norm}
+p_{\mathrm{guess}}(U)\le\frac1c\max_x\|\rho_x\|\sum_x\operatorname{Tr}M_x=\frac bc\max_x\|\rho_x\|=\frac1a\max_x\bigl\|\operatorname{Tr}_AQ_x\bigr\|
+\end{equation}
+reduces it to the norm of a partial trace of a projection.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\node[draw,minimum width=1.2cm] (U1) at (1.5,1) {$U_1$}; \node[draw,minimum width=1.2cm,minimum height=1.2cm] (Y) at (3.5,1) {$Y$};
+\draw (0,1.3) -- (U1.west |- 0,1.3); \draw (0,0.7) -- (U1.west |- 0,0.7); \draw (U1.east |- 0,1.3) -- (Y.west |- 0,1.3); \draw (U1.east |- 0,0.7) -- (Y.west |- 0,0.7);
+\draw (Y.east |- 0,1.3) -- (5,1.3) node[right] {$x$ (hole, measured)}; \draw (Y.east |- 0,0.7) -- (5,0.7) node[right] {$Y_x$ acts on $D$};
+\node at (2.5,-0.2) {$U=YU_1$, \quad $Y=\sum_x|x\rangle\langle x|\otimes Y_x$};
+\node[draw,rounded corners,align=center] at (11.0,1.6) {real oracle: blocks $Y_{x'}$, all $x'$};
+\node[draw,rounded corners,align=center] at (11.0,0.3) {hybrid oracle: block $Y_x$ replaced\\ by a fresh $\tilde Y_x$};
+\draw[->] (11.0,1.25) -- (11.0,0.75);
+\node[align=center] at (11.0,-0.9) {the runs differ only where a call has hole part $x$,\\ and the early radiation reveals $x$ with probability $p_{\mathrm{guess}}$};
+\end{tikzpicture}
+\caption{The proof of Theorem~\ref{thm:general}. The dynamics is split into a known unitary $U_1$ and independent random unitaries $Y_x$ on the late radiation, one for each state $x$ of the hole. In the hybrid run the oracle no longer contains the block that acted on the observer's radiation, so the radiation carries no information about the diary.}\label{fig:hybrid}
+\end{figure}
+
+\section{The guessing probability of a Haar random unitary}\label{sec:haar}
+
+\begin{proof}[Proof of Theorem~\ref{thm:haar}]
+\phantomsection\label{def:gauss}For Haar random $U$ each $Q_x$ is a uniformly random projection of rank $d$ on $\mathbb C^{N}$, $N=ab$. Such a projection has the law of $G(G^\dagger G)^{-1}G^\dagger$, where $G$ is an $N\times d$ matrix of independent standard complex Gaussian entries. Since $G^\dagger G\ge s_{\min}(G)^2$,
+\[
+Q_x\le\frac{GG^\dagger}{s_{\min}(G)^2},\qquad \operatorname{Tr}_AQ_x\le\frac{\operatorname{Tr}_A GG^\dagger}{s_{\min}(G)^2}=\frac{HH^\dagger}{s_{\min}(G)^2},
+\]
+where $H$ is the $b\times ad$ matrix with entries $H_{j,(i,k)}=G_{(i,j),k}$; the partial trace preserves order. So $\|\operatorname{Tr}_AQ_x\|\le s_{\max}(H)^2/s_{\min}(G)^2$. Gordon's inequality is stated for real Gaussian matrices~\cite{DS01}, and we pass to them as follows. Write $G=(G_1+iG_2)/\sqrt2$, where $G_1$ and $G_2$ have independent real standard Gaussian entries, and let $M=[G_1,\,-G_2]$, a real $N\times2d$ matrix with independent standard Gaussian entries. \phantomsection\label{def:vectors}For a unit vector $v=v_1+iv_2$ the vectors $w=(v_1,v_2)$ and $w'=(v_2,-v_1)$ are orthonormal in $\mathbb R^{2d}$, and $2\|Gv\|^2=\|Mw\|^2+\|Mw'\|^2$. So $s_{\min}(G)\ge s_{\min}(M)$, and Gordon's inequality gives $\mathbb E s_{\min}(G)\ge\sqrt N-\sqrt{2d}$. In the same way, applied to $H$ and to its transpose, $\mathbb E s_{\max}(H)\le\min\{\sqrt b+\sqrt{2ad},\ \sqrt{2b}+\sqrt{ad}\}=a\sqrt b\,\kappa$. Both singular values are $1$-Lipschitz functions of the entries in the Frobenius norm, and each complex entry consists of two real Gaussians of variance $1/2$. Gaussian concentration gives
+\[
+\mathbb P\bigl(s_{\max}(H)\ge a\sqrt b\,\kappa+t\bigr)\le e^{-t^2},\qquad\mathbb P\bigl(s_{\min}(G)\le\sqrt N-\sqrt{2d}-t\bigr)\le e^{-t^2}.
+\]
+Outside an event of probability at most $2ce^{-t^2}$ these bounds hold for all $c$ values of $x$ at once, and then, by~\eqref{eq:pg-norm},
+\[
+p_{\mathrm{guess}}\le\frac1a\,\frac{(a\sqrt b\,\kappa+t)^2}{(\sqrt{ab}-\sqrt{2d}-t)^2}=\Bigl(\kappa+\frac t{a\sqrt b}\Bigr)^2s^{-2},
+\]
+where we divided numerator and denominator by $\sqrt{ab}$ and used $d/(ab)=1/c$. On the exceptional event $p_{\mathrm{guess}}\le1$.
+\end{proof}
+
+The factor $\sqrt2$ in $\kappa$ comes from passing to real matrices, and it sits on the smaller of the two terms, so it matters only when $c$ is of order $a^2$. Complex versions of Gordon's bounds would replace $\kappa$ by $1/a+1/\sqrt c$; we do not prove them here. Whether~\eqref{eq:pg-norm} itself is sharp is a different question. The pretty good measurement gives a lower bound for $p_{\mathrm{guess}}$, and Figure~\ref{fig:guess} shows that the two differ by a factor of less than $2$ in our examples. Figure~\ref{fig:finite} shows how fast the bound of Theorem~\ref{thm:haar} reaches its limit.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$2^{14}$};
+\draw (2.75,0.00) -- (2.75,0.10);
+\node[below] at (2.75,0.00) {$2^{18}$};
+\draw (5.50,0.00) -- (5.50,0.10);
+\node[below] at (5.50,0.00) {$2^{22}$};
+\draw (8.25,0.00) -- (8.25,0.10);
+\node[below] at (8.25,0.00) {$2^{26}$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$2^{30}$};
+\draw (0.00,0.93) -- (0.10,0.93);
+\node[left] at (0.00,0.93) {$1.0$};
+\draw (0.00,1.87) -- (0.10,1.87);
+\node[left] at (0.00,1.87) {$1.1$};
+\draw (0.00,2.80) -- (0.10,2.80);
+\node[left] at (0.00,2.80) {$1.2$};
+\draw (0.00,3.73) -- (0.10,3.73);
+\node[left] at (0.00,3.73) {$1.3$};
+\draw (0.00,4.67) -- (0.10,4.67);
+\node[left] at (0.00,4.67) {$1.4$};
+\draw (0.00,5.60) -- (0.10,5.60);
+\node[left] at (0.00,5.60) {$1.5$};
+\node at (5.50,-0.75) {$b$};
+\node[rotate=90] at (-1.25,2.80) {bound times $a^2$};
+\draw[thick] plot coordinates {(0.000,3.708) (0.137,3.639) (0.275,3.575) (0.412,3.515) (0.550,3.459) (0.688,3.407) (0.825,3.359) (0.963,3.314) (1.100,3.272) (1.238,3.233) (1.375,3.196) (1.512,3.162) (1.650,3.131) (1.788,3.101) (1.925,3.073) (2.062,3.048) (2.200,3.024) (2.337,3.001) (2.475,2.980) (2.613,2.961) (2.750,2.943) (2.887,2.926) (3.025,2.910) (3.163,2.895) (3.300,2.881) (3.438,2.868) (3.575,2.856) (3.712,2.845) (3.850,2.835) (3.988,2.825) (4.125,2.816) (4.262,2.807) (4.400,2.799) (4.538,2.792) (4.675,2.785) (4.812,2.778) (4.950,2.772) (5.087,2.767) (5.225,2.761) (5.363,2.756) (5.500,2.752) (5.637,2.748) (5.775,2.744) (5.913,2.740) (6.050,2.736) (6.188,2.733) (6.325,2.730) (6.462,2.727) (6.600,2.724) (6.738,2.722) (6.875,2.720) (7.012,2.717) (7.150,2.715) (7.288,2.714) (7.425,2.712) (7.562,2.710) (7.700,2.709) (7.837,2.707) (7.975,2.706) (8.113,2.705) (8.250,2.703) (8.387,2.702) (8.525,2.701) (8.663,2.700) (8.800,2.699) (8.938,2.699) (9.075,2.698) (9.212,2.697) (9.350,2.696) (9.488,2.696) (9.625,2.695) (9.762,2.695) (9.900,2.694) (10.038,2.694) (10.175,2.693) (10.312,2.693) (10.450,2.692) (10.587,2.692) (10.725,2.692) (10.863,2.691) (11.000,2.691)};
+\draw[thick] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {$a^2$ times the right side of~\eqref{eq:haar}, best $t$};
+\draw[densely dashed] plot coordinates {(0.000,2.656) (0.137,2.656) (0.275,2.656) (0.412,2.656) (0.550,2.656) (0.688,2.656) (0.825,2.656) (0.963,2.656) (1.100,2.656) (1.238,2.656) (1.375,2.656) (1.512,2.656) (1.650,2.656) (1.788,2.656) (1.925,2.656) (2.062,2.656) (2.200,2.656) (2.337,2.656) (2.475,2.656) (2.613,2.656) (2.750,2.656) (2.887,2.656) (3.025,2.656) (3.163,2.656) (3.300,2.656) (3.438,2.656) (3.575,2.656) (3.712,2.656) (3.850,2.656) (3.988,2.656) (4.125,2.656) (4.262,2.656) (4.400,2.656) (4.538,2.656) (4.675,2.656) (4.812,2.656) (4.950,2.656) (5.087,2.656) (5.225,2.656) (5.363,2.656) (5.500,2.656) (5.637,2.656) (5.775,2.656) (5.913,2.656) (6.050,2.656) (6.188,2.656) (6.325,2.656) (6.462,2.656) (6.600,2.656) (6.738,2.656) (6.875,2.656) (7.012,2.656) (7.150,2.656) (7.288,2.656) (7.425,2.656) (7.562,2.656) (7.700,2.656) (7.837,2.656) (7.975,2.656) (8.113,2.656) (8.250,2.656) (8.387,2.656) (8.525,2.656) (8.663,2.656) (8.800,2.656) (8.938,2.656) (9.075,2.656) (9.212,2.656) (9.350,2.656) (9.488,2.656) (9.625,2.656) (9.762,2.656) (9.900,2.656) (10.038,2.656) (10.175,2.656) (10.312,2.656) (10.450,2.656) (10.587,2.656) (10.725,2.656) (10.863,2.656) (11.000,2.656)};
+\draw[densely dashed] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {$a^2\kappa^2$};
+\draw[densely dotted] plot coordinates {(0.000,0.933) (0.137,0.933) (0.275,0.933) (0.412,0.933) (0.550,0.933) (0.688,0.933) (0.825,0.933) (0.963,0.933) (1.100,0.933) (1.238,0.933) (1.375,0.933) (1.512,0.933) (1.650,0.933) (1.788,0.933) (1.925,0.933) (2.062,0.933) (2.200,0.933) (2.337,0.933) (2.475,0.933) (2.613,0.933) (2.750,0.933) (2.887,0.933) (3.025,0.933) (3.163,0.933) (3.300,0.933) (3.438,0.933) (3.575,0.933) (3.712,0.933) (3.850,0.933) (3.988,0.933) (4.125,0.933) (4.262,0.933) (4.400,0.933) (4.538,0.933) (4.675,0.933) (4.812,0.933) (4.950,0.933) (5.087,0.933) (5.225,0.933) (5.363,0.933) (5.500,0.933) (5.637,0.933) (5.775,0.933) (5.913,0.933) (6.050,0.933) (6.188,0.933) (6.325,0.933) (6.462,0.933) (6.600,0.933) (6.738,0.933) (6.875,0.933) (7.012,0.933) (7.150,0.933) (7.288,0.933) (7.425,0.933) (7.562,0.933) (7.700,0.933) (7.837,0.933) (7.975,0.933) (8.113,0.933) (8.250,0.933) (8.387,0.933) (8.525,0.933) (8.663,0.933) (8.800,0.933) (8.938,0.933) (9.075,0.933) (9.212,0.933) (9.350,0.933) (9.488,0.933) (9.625,0.933) (9.762,0.933) (9.900,0.933) (10.038,0.933) (10.175,0.933) (10.312,0.933) (10.450,0.933) (10.587,0.933) (10.725,0.933) (10.863,0.933) (11.000,0.933)};
+\draw[densely dotted] (0.80,-2.25) -- (1.80,-2.25);
+\node[right] at (1.90,-2.25) {$1$, which is $p_{\mathrm{guess}}=1/a^2$};
+\end{tikzpicture}
+\caption{The bound of Theorem~\ref{thm:haar} at finite size, for $a=64$ and $c=2^{20}$, as the hole $b$ grows.}\label{fig:finite}
+\end{figure}
+
+
+\section{Classical diaries and single bits}\label{sec:classical}
+
+\phantomsection\label{def:letter}Let the diary be a classical letter $m$, uniform among $a$ letters and written as $|m\rangle$ in $A$; nothing is entangled with $A$. The decoder must name $m$.
+
+\begin{cor}\label{cor:classical}
+Under the assumptions of Theorem~\ref{thm:general}, a decoder that names $m$ correctly with probability $P_{\mathrm{succ}}$ satisfies
+\begin{equation}\label{eq:classical}
+\arcsin\sqrt{P_{\mathrm{succ}}}\le\arcsin\frac1{\sqrt a}+T\arccos\bigl(1-p_{\mathrm{guess}}(U_1)\bigr) .
+\end{equation}
+\phantomsection\label{def:bit}If the letter is a string of $k$ bits and the decoder is asked for the first bit only, its probability of success is at most $\sin^2\bigl(\frac\pi4+T\arccos(1-p_{\mathrm{guess}})\bigr)$ while the argument is at most $\pi/2$.
+\end{cor}
+
+\begin{proof}
+The proof of Theorem~\ref{thm:general} goes through with three changes. First, \phantomsection\label{def:rhoxm}given $m$, the outcome $x$ need not be uniform, but $\sum_xp(x|m)\rho_{x,m}=\frac1b1_{B'}$ for every $m$, where $\rho_{x,m}$ is the state of $B'$ given $m$ and $x$, because tracing $C$ and $D$ undoes $U$. So in the hybrid run the decoder's input is independent of $m$, and it names $m$ with probability $1/a$. Second, the weight in Step 5, averaged over $m$ and $x$, equals $\sum_x\operatorname{Tr}M_x(\frac1a\sum_mp(x|m)\rho_{x,m}\otimes\frac1d1_D)$, and $\frac1a\sum_mp(x|m)\rho_{x,m}=\frac1c\rho_x$, since averaging the letter gives the maximally mixed diary. So the weight is again at most $p_{\mathrm{guess}}$. Third, in Step 6 the projection $P$ is the event that the decoder names $m$. For one bit of a $k$-bit string the hybrid run guesses it with probability $1/2$.
+\end{proof}
+
+\phantomsection\label{def:delta}With Theorem~\ref{thm:haar}, a constant advantage $\delta$ in the first bit needs $T\ge c_\delta\min(a,\sqrt c)$ calls, with $c_\delta>0$ depending only on $\delta$. To read one bit of a long diary, the observer pays for the whole diary. Figure~\ref{fig:classical} shows both bounds of Corollary~\ref{cor:classical}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (11.00,5.60);
+\draw (0.00,0.00) -- (0.00,0.10);
+\node[below] at (0.00,0.00) {$0$};
+\draw (1.83,0.00) -- (1.83,0.10);
+\node[below] at (1.83,0.00) {$12$};
+\draw (3.67,0.00) -- (3.67,0.10);
+\node[below] at (3.67,0.00) {$24$};
+\draw (5.50,0.00) -- (5.50,0.10);
+\node[below] at (5.50,0.00) {$36$};
+\draw (7.33,0.00) -- (7.33,0.10);
+\node[below] at (7.33,0.00) {$48$};
+\draw (9.17,0.00) -- (9.17,0.10);
+\node[below] at (9.17,0.00) {$60$};
+\draw (11.00,0.00) -- (11.00,0.10);
+\node[below] at (11.00,0.00) {$72$};
+\draw (0.00,0.00) -- (0.10,0.00);
+\node[left] at (0.00,0.00) {$0.00$};
+\draw (0.00,1.33) -- (0.10,1.33);
+\node[left] at (0.00,1.33) {$0.25$};
+\draw (0.00,2.67) -- (0.10,2.67);
+\node[left] at (0.00,2.67) {$0.50$};
+\draw (0.00,4.00) -- (0.10,4.00);
+\node[left] at (0.00,4.00) {$0.75$};
+\draw (0.00,5.33) -- (0.10,5.33);
+\node[left] at (0.00,5.33) {$1.00$};
+\node at (5.50,-0.75) {calls $T$};
+\node[rotate=90] at (-1.25,2.80) {largest success probability};
+\draw[densely dashed] plot coordinates {(0.000,2.667) (0.138,2.773) (0.275,2.879) (0.413,2.984) (0.550,3.089) (0.688,3.194) (0.825,3.297) (0.962,3.400) (1.100,3.501) (1.237,3.601) (1.375,3.700) (1.513,3.797) (1.650,3.892) (1.787,3.985) (1.925,4.076) (2.062,4.165) (2.200,4.251) (2.338,4.336) (2.475,4.417) (2.613,4.496) (2.750,4.571) (2.887,4.644) (3.025,4.714) (3.162,4.780) (3.300,4.843) (3.438,4.902) (3.575,4.958) (3.713,5.011) (3.850,5.060) (3.988,5.104) (4.125,5.146) (4.262,5.183) (4.400,5.216) (4.537,5.245) (4.675,5.270) (4.812,5.291) (4.950,5.308) (5.087,5.320) (5.225,5.329) (5.363,5.333) (5.500,5.333) (5.637,5.333) (5.775,5.333) (5.913,5.333) (6.050,5.333) (6.188,5.333) (6.325,5.333) (6.462,5.333) (6.600,5.333) (6.738,5.333) (6.875,5.333) (7.012,5.333) (7.150,5.333) (7.288,5.333) (7.425,5.333) (7.562,5.333) (7.700,5.333) (7.837,5.333) (7.975,5.333) (8.113,5.333) (8.250,5.333) (8.387,5.333) (8.525,5.333) (8.663,5.333) (8.800,5.333) (8.938,5.333) (9.075,5.333) (9.212,5.333) (9.350,5.333) (9.488,5.333) (9.625,5.333) (9.762,5.333) (9.900,5.333) (10.038,5.333) (10.175,5.333) (10.312,5.333) (10.450,5.333) (10.587,5.333) (10.725,5.333) (10.862,5.333) (11.000,5.333)};
+\draw[densely dashed] (0.80,-1.35) -- (1.80,-1.35);
+\node[right] at (1.90,-1.35) {first bit of a $6$-bit letter};
+\draw[thick] plot coordinates {(0.000,0.083) (0.138,0.112) (0.275,0.144) (0.413,0.180) (0.550,0.221) (0.688,0.265) (0.825,0.313) (0.962,0.365) (1.100,0.420) (1.237,0.479) (1.375,0.541) (1.513,0.607) (1.650,0.676) (1.787,0.748) (1.925,0.823) (2.062,0.901) (2.200,0.982) (2.338,1.066) (2.475,1.152) (2.613,1.240) (2.750,1.331) (2.887,1.424) (3.025,1.519) (3.162,1.615) (3.300,1.713) (3.438,1.813) (3.575,1.914) (3.713,2.017) (3.850,2.120) (3.988,2.224) (4.125,2.329) (4.262,2.435) (4.400,2.541) (4.537,2.647) (4.675,2.753) (4.812,2.859) (4.950,2.964) (5.087,3.069) (5.225,3.174) (5.363,3.277) (5.500,3.380) (5.637,3.482) (5.775,3.582) (5.913,3.681) (6.050,3.778) (6.188,3.874) (6.325,3.967) (6.462,4.059) (6.600,4.148) (6.738,4.235) (6.875,4.320) (7.012,4.402) (7.150,4.481) (7.288,4.557) (7.425,4.630) (7.562,4.701) (7.700,4.768) (7.837,4.831) (7.975,4.891) (8.113,4.948) (8.250,5.001) (8.387,5.051) (8.525,5.096) (8.663,5.138) (8.800,5.176) (8.938,5.210) (9.075,5.240) (9.212,5.266) (9.350,5.287) (9.488,5.305) (9.625,5.318) (9.762,5.327) (9.900,5.332) (10.038,5.333) (10.175,5.333) (10.312,5.333) (10.450,5.333) (10.587,5.333) (10.725,5.333) (10.862,5.333) (11.000,5.333)};
+\draw[thick] (0.80,-1.80) -- (1.80,-1.80);
+\node[right] at (1.90,-1.80) {the whole letter, $a=64$};
+\end{tikzpicture}
+\caption{The bounds of Corollary~\ref{cor:classical} with $p_{\mathrm{guess}}=1/a^2$, $a=64$, which is the leading term for $c$ much larger than $a^2$.}\label{fig:classical}
+\end{figure}
+
+
+\section{Numerical comparison}\label{sec:numerics}
+
+We simulated the decoder of Yoshida and Kitaev exactly for Haar random $U$ with $ab$ up to $144$ (the program \texttt{check1.py}). \phantomsection\label{def:copies}The decoder holds a copy $A'$ entangled with $R'$, applies $U^*$ to $A'B'$, which returns $C'D'$, and then alternates two reflections, one about the maximally entangled state of $DD'$ and one about that of $A'R'$, with the calls $U^{\mathsf T}$ and $U^*$ between them. The circuit is drawn in Figure~\ref{fig:circuit}. Figure~\ref{fig:yk} shows its fidelity after an odd number $T$ of calls. It follows $\sin^2(T\theta)$, with $\sin^2\theta=1/a^2+1/d^2-1/(ad)^2$, within a few per cent. For $a=4$ the best fidelity, $0.90$, comes after $T=7$ calls.
+
+Three further runs (the program \texttt{yk\_more.py}) show how typical these numbers are. Figure~\ref{fig:spread} gives the fidelity after $T=5$ calls for $60$ independent Haar random unitaries with $a=3$, $b=24$, $d=8$. It lies between $0.854$ and $0.879$, with mean $0.869$ and standard deviation $0.005$, so the distance to $\sin^2(5\theta)=0.945$ belongs to the sizes and not to the unitary. Figure~\ref{fig:dscan} keeps $a=3$ and $b=24$ and lets the late radiation grow. The distance between the best fidelity and $\sin^2(T\theta)$ is $0.44$ at $d=3$, $0.08$ at $d=8$ and $0.01$ at $d=24$, so the formula describes the decoder only when $d$ is several times $a$. Figure~\ref{fig:ascan} plots the fidelity against $2T\theta/\pi$ for $a=2,3,4,6$, with $b=8a$ and $d=4a$. The points lie close to the one curve $\sin^2(T\theta)$: they differ from it by at most $0.05$ for $a\ge3$ and by at most $0.10$ for $a=2$, up to $2T\theta/\pi=2.5$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0.20,2.40) -- (12.20,2.40);
+\node[left] at (0.10,2.40) {$R'$};
+\draw (0.20,1.60) -- (12.20,1.60);
+\node[left] at (0.10,1.60) {$A'$};
+\draw (0.20,0.80) -- (12.20,0.80);
+\node[left] at (0.10,0.80) {$B'$};
+\draw (0.20,0.00) -- (12.20,0.00);
+\node[left] at (0.10,0.00) {$D$};
+\node at (2.15,1.82) {$C'$};
+\node at (2.15,1.02) {$D'$};
+\draw[fill=white] (0.95,0.55) rectangle (1.85,1.85); \node at (1.40,1.20) {$U^*$};
+\draw[fill=white] (2.50,-0.25) rectangle (3.70,1.05); \node at (3.10,0.40) {\shortstack{reflect\\{}$DD'$}};
+\draw[fill=white] (4.35,0.55) rectangle (5.25,1.85); \node at (4.80,1.20) {$U^{\mathsf T}$};
+\draw[fill=white] (5.80,1.35) rectangle (7.00,2.65); \node at (6.40,2.00) {\shortstack{reflect\\{}$A'R'$}};
+\draw[fill=white] (7.55,0.55) rectangle (8.45,1.85); \node at (8.00,1.20) {$U^*$};
+\draw[fill=white] (9.00,-0.25) rectangle (10.20,1.05); \node at (9.60,0.40) {\shortstack{reflect\\{}$DD'$}};
+\node[fill=white] at (11.20,1.20) {$\cdots$};
+\draw (2.4,-0.45) -- (2.4,-0.6) -- (8.6,-0.6) -- (8.6,-0.45); \node at (5.5,-0.9) {repeated};
+\end{tikzpicture}
+\caption{The decoder of Yoshida and Kitaev. After one call to $U^*$, which turns $A'B'$ into $C'D'$, it alternates the reflection about the maximally entangled state of $DD'$, where $D'$ is part of the output of $U^*$, and the one about that of $A'R'$, with calls to $U^{\mathsf T}$ and $U^*$ between them.}\label{fig:circuit}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.900,0) -- (0.900,0.1); \node[below] at (0.900,0) {$0.86$};
+\draw (2.700,0) -- (2.700,0.1); \node[below] at (2.700,0) {$0.88$};
+\draw (4.500,0) -- (4.500,0.1); \node[below] at (4.500,0) {$0.90$};
+\draw (6.300,0) -- (6.300,0.1); \node[below] at (6.300,0) {$0.92$};
+\draw (8.100,0) -- (8.100,0.1); \node[below] at (8.100,0) {$0.94$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,1.667) -- (0.1,1.667); \node[left] at (0,1.667) {$10$};
+\draw (0,3.333) -- (0.1,3.333); \node[left] at (0,3.333) {$20$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$30$};
+\node at (4.50,-0.9) {fidelity $F$ after $T=5$ calls};
+\node[rotate=90] at (-1.1,2.50) {number of unitaries};
+\draw (0.000,0) rectangle (0.450,0.167);
+\draw (0.450,0) rectangle (0.900,0.667);
+\draw (0.900,0) rectangle (1.350,0.667);
+\draw (1.350,0) rectangle (1.800,3.833);
+\draw (1.800,0) rectangle (2.250,3.667);
+\draw (2.250,0) rectangle (2.700,1.000);
+\draw[dashed] (8.578,0.000) -- (8.578,5.000);
+\node[left] at (8.48,4.65) {$\sin^2(5\theta)$};
+\end{tikzpicture}
+\caption{Spread of the fidelity over Haar random $U$. Histogram of the fidelity of the decoder of Yoshida and Kitaev after $T=5$ calls for 60 independent unitaries with $a=3$, $b=24$, $c=9$, $d=8$. The mean is 0.869 and the standard deviation 0.005. The dashed line is $\sin^2(5\theta)$.}\label{fig:spread}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.750,0) -- (0.750,0.1); \node[below] at (0.750,0) {$3$};
+\draw (2.250,0) -- (2.250,0.1); \node[below] at (2.250,0) {$4$};
+\draw (3.750,0) -- (3.750,0.1); \node[below] at (3.750,0) {$6$};
+\draw (5.250,0) -- (5.250,0.1); \node[below] at (5.250,0) {$8$};
+\draw (6.750,0) -- (6.750,0.1); \node[below] at (6.750,0) {$12$};
+\draw (8.250,0) -- (8.250,0.1); \node[below] at (8.250,0) {$24$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,2.500) -- (0.1,2.500); \node[left] at (0,2.500) {$0.5$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$1$};
+\node at (4.50,-0.9) {size $d$ of the late radiation};
+\node[rotate=90] at (-1.1,2.50) {best fidelity $F$};
+\draw (0.750,2.676) circle (0.07);
+\draw (2.250,3.081) circle (0.07);
+\draw (3.750,3.914) circle (0.07);
+\draw (5.250,4.329) circle (0.07);
+\draw (6.750,4.681) circle (0.07);
+\draw (8.250,4.853) circle (0.07);
+\draw (0.670,4.838) -- (0.830,4.838) -- (0.750,4.978) -- cycle;
+\draw (2.170,4.477) -- (2.330,4.477) -- (2.250,4.617) -- cycle;
+\draw (3.670,4.456) -- (3.830,4.456) -- (3.750,4.596) -- cycle;
+\draw (5.170,4.667) -- (5.330,4.667) -- (5.250,4.807) -- cycle;
+\draw (6.670,4.785) -- (6.830,4.785) -- (6.750,4.925) -- cycle;
+\draw (8.170,4.842) -- (8.330,4.842) -- (8.250,4.982) -- cycle;
+\node[above] at (0.750,5.000) {$T=3$};
+\node[above] at (2.250,5.000) {$T=3$};
+\node[above] at (3.750,5.000) {$T=5$};
+\node[above] at (5.250,5.000) {$T=5$};
+\node[above] at (6.750,5.000) {$T=5$};
+\node[above] at (8.250,5.000) {$T=5$};
+\end{tikzpicture}
+\caption{The best fidelity over $T\in\{1,3,5,7\}$ for $a=3$ and $b=24$ as the late radiation $d$ grows, averaged over five Haar random unitaries. Circles: the simulation. Triangles: $\sin^2(T\theta)$ with the same $T$, printed above each column.}\label{fig:dscan}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.000,0) -- (0.000,0.1); \node[below] at (0.000,0) {$0$};
+\draw (1.800,0) -- (1.800,0.1); \node[below] at (1.800,0) {$0.5$};
+\draw (3.600,0) -- (3.600,0.1); \node[below] at (3.600,0) {$1$};
+\draw (5.400,0) -- (5.400,0.1); \node[below] at (5.400,0) {$1.5$};
+\draw (7.200,0) -- (7.200,0.1); \node[below] at (7.200,0) {$2$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,2.500) -- (0.1,2.500); \node[left] at (0,2.500) {$0.5$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$1$};
+\node at (4.50,-0.9) {$2T\theta/\pi$};
+\node[rotate=90] at (-1.1,2.50) {fidelity $F$};
+\draw[] (0.000,0.000) -- (0.090,0.008) -- (0.180,0.031) -- (0.270,0.069) -- (0.360,0.122) -- (0.450,0.190) -- (0.540,0.272) -- (0.630,0.368) -- (0.720,0.477) -- (0.810,0.599) -- (0.900,0.732) -- (0.990,0.876) -- (1.080,1.031) -- (1.170,1.194) -- (1.260,1.365) -- (1.350,1.543) -- (1.440,1.727) -- (1.530,1.916) -- (1.620,2.109) -- (1.710,2.304) -- (1.800,2.500) -- (1.890,2.696) -- (1.980,2.891) -- (2.070,3.084) -- (2.160,3.273) -- (2.250,3.457) -- (2.340,3.635) -- (2.430,3.806) -- (2.520,3.969) -- (2.610,4.124) -- (2.700,4.268) -- (2.790,4.401) -- (2.880,4.523) -- (2.970,4.632) -- (3.060,4.728) -- (3.150,4.810) -- (3.240,4.878) -- (3.330,4.931) -- (3.420,4.969) -- (3.510,4.992) -- (3.600,5.000) -- (3.690,4.992) -- (3.780,4.969) -- (3.870,4.931) -- (3.960,4.878) -- (4.050,4.810) -- (4.140,4.728) -- (4.230,4.632) -- (4.320,4.523) -- (4.410,4.401) -- (4.500,4.268) -- (4.590,4.124) -- (4.680,3.969) -- (4.770,3.806) -- (4.860,3.635) -- (4.950,3.457) -- (5.040,3.273) -- (5.130,3.084) -- (5.220,2.891) -- (5.310,2.696) -- (5.400,2.500) -- (5.490,2.304) -- (5.580,2.109) -- (5.670,1.916) -- (5.760,1.727) -- (5.850,1.543) -- (5.940,1.365) -- (6.030,1.194) -- (6.120,1.031) -- (6.210,0.876) -- (6.300,0.732) -- (6.390,0.599) -- (6.480,0.477) -- (6.570,0.368) -- (6.660,0.272) -- (6.750,0.190) -- (6.840,0.122) -- (6.930,0.069) -- (7.020,0.031) -- (7.110,0.008) -- (7.200,0.000) -- (7.290,0.008) -- (7.380,0.031) -- (7.470,0.069) -- (7.560,0.122) -- (7.650,0.190) -- (7.740,0.272) -- (7.830,0.368) -- (7.920,0.477) -- (8.010,0.599) -- (8.100,0.732) -- (8.190,0.876) -- (8.280,1.031) -- (8.370,1.194) -- (8.460,1.365) -- (8.550,1.543) -- (8.640,1.727) -- (8.730,1.916) -- (8.820,2.109) -- (8.910,2.304) -- (9.000,2.500);
+\draw (1.231,1.250) circle (0.07);
+\draw (3.692,4.841) circle (0.07);
+\draw (6.154,1.099) circle (0.07);
+\draw (8.615,1.210) circle (0.07);
+\fill (0.801,0.556) circle (0.07);
+\fill (2.403,3.563) circle (0.07);
+\fill (4.005,4.646) circle (0.07);
+\fill (5.608,2.092) circle (0.07);
+\fill (7.210,0.017) circle (0.07);
+\draw (0.516,0.252) -- (0.676,0.252) -- (0.596,0.392) -- cycle;
+\draw (1.709,2.280) -- (1.869,2.280) -- (1.789,2.420) -- cycle;
+\draw (2.901,4.348) -- (3.061,4.348) -- (2.981,4.488) -- cycle;
+\draw (4.093,4.454) -- (4.253,4.454) -- (4.173,4.594) -- cycle;
+\draw (5.286,2.531) -- (5.446,2.531) -- (5.366,2.671) -- cycle;
+\draw (0.335,0.079) rectangle (0.455,0.199);
+\draw (1.126,1.094) rectangle (1.246,1.214);
+\draw (1.917,2.662) rectangle (2.037,2.782);
+\draw (2.708,4.072) rectangle (2.828,4.192);
+\draw (3.498,4.693) rectangle (3.618,4.813);
+\end{tikzpicture}
+\caption{Fidelity of the decoder of Yoshida and Kitaev against $2T\theta/\pi$ for one Haar random $U$ at each of $a=2,3,4,6$, with $b=8a$ and $d=4a$ (open circles, filled circles, triangles, squares). The curve is $\sin^2(T\theta)$ drawn against $2T\theta/\pi$.}\label{fig:ascan}
+\end{figure}
+
+For these sizes the bound~\eqref{eq:main} is above one and says nothing. Its content is asymptotic. Figure~\ref{fig:compare} draws it for $a=64$ and $c=2^{20}$ against the curve $\sin^2(T\theta)$ of the decoder. The decoder reaches fidelity $0.99$ after $95$ calls; the bound with $\kappa^2$ in place of $p_{\mathrm{guess}}$ asks for at least $61$, and so does the full bound of Theorem~\ref{thm:haar} whenever $d\ge a$.
+
+Figure~\ref{fig:guess} compares the guessing probability with $(1/a+1/\sqrt c)^2$. The upper bound~\eqref{eq:pg-norm} and the pretty good measurement were computed for one Haar random $U$ of each size (the program \texttt{guess.py}).
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.900,0) -- (0.900,0.1); \node[below] at (0.900,0) {$1$};
+\draw (2.700,0) -- (2.700,0.1); \node[below] at (2.700,0) {$3$};
+\draw (4.500,0) -- (4.500,0.1); \node[below] at (4.500,0) {$5$};
+\draw (6.300,0) -- (6.300,0.1); \node[below] at (6.300,0) {$7$};
+\draw (8.100,0) -- (8.100,0.1); \node[below] at (8.100,0) {$9$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,2.500) -- (0.1,2.500); \node[left] at (0,2.500) {$0.5$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$1$};
+\node at (4.50,-0.9) {number $T$ of calls};
+\node[rotate=90] at (-1.1,2.50) {fidelity $F$};
+\draw[dashed] (0.000,0.000) -- (0.090,0.006) -- (0.180,0.024) -- (0.270,0.055) -- (0.360,0.097) -- (0.450,0.151) -- (0.540,0.217) -- (0.630,0.293) -- (0.720,0.381) -- (0.810,0.479) -- (0.900,0.586) -- (0.990,0.703) -- (1.080,0.829) -- (1.170,0.963) -- (1.260,1.105) -- (1.350,1.253) -- (1.440,1.407) -- (1.530,1.567) -- (1.620,1.732) -- (1.710,1.900) -- (1.800,2.071) -- (1.890,2.244) -- (1.980,2.418) -- (2.070,2.593) -- (2.160,2.767) -- (2.250,2.940) -- (2.340,3.111) -- (2.430,3.279) -- (2.520,3.443) -- (2.610,3.602) -- (2.700,3.756) -- (2.790,3.904) -- (2.880,4.045) -- (2.970,4.179) -- (3.060,4.304) -- (3.150,4.420) -- (3.240,4.528) -- (3.330,4.625) -- (3.420,4.712) -- (3.510,4.788) -- (3.600,4.852) -- (3.690,4.906) -- (3.780,4.947) -- (3.870,4.977) -- (3.960,4.995) -- (4.050,5.000) -- (4.140,4.993) -- (4.230,4.974) -- (4.320,4.943) -- (4.410,4.900) -- (4.500,4.845) -- (4.590,4.779) -- (4.680,4.702) -- (4.770,4.613) -- (4.860,4.515) -- (4.950,4.407) -- (5.040,4.289) -- (5.130,4.163) -- (5.220,4.028) -- (5.310,3.886) -- (5.400,3.738) -- (5.490,3.583) -- (5.580,3.423) -- (5.670,3.258) -- (5.760,3.090) -- (5.850,2.919) -- (5.940,2.746) -- (6.030,2.571) -- (6.120,2.397) -- (6.210,2.222) -- (6.300,2.049) -- (6.390,1.879) -- (6.480,1.711) -- (6.570,1.547) -- (6.660,1.388) -- (6.750,1.235) -- (6.840,1.087) -- (6.930,0.946) -- (7.020,0.813) -- (7.110,0.689) -- (7.200,0.573) -- (7.290,0.466) -- (7.380,0.370) -- (7.470,0.283) -- (7.560,0.208) -- (7.650,0.144) -- (7.740,0.091) -- (7.830,0.050) -- (7.920,0.022) -- (8.010,0.005) -- (8.100,0.000) -- (8.190,0.008) -- (8.280,0.027) -- (8.370,0.059) -- (8.460,0.103) -- (8.550,0.159) -- (8.640,0.226) -- (8.730,0.304) -- (8.820,0.392) -- (8.910,0.491) -- (9.000,0.600);
+\draw (0.900,0.555) circle (0.07);
+\draw (2.700,3.566) circle (0.07);
+\draw (4.500,4.656) circle (0.07);
+\draw (6.300,2.102) circle (0.07);
+\draw[] (0.000,0.000) -- (0.090,0.003) -- (0.180,0.014) -- (0.270,0.030) -- (0.360,0.054) -- (0.450,0.084) -- (0.540,0.121) -- (0.630,0.164) -- (0.720,0.213) -- (0.810,0.269) -- (0.900,0.331) -- (0.990,0.398) -- (1.080,0.472) -- (1.170,0.550) -- (1.260,0.634) -- (1.350,0.723) -- (1.440,0.817) -- (1.530,0.916) -- (1.620,1.019) -- (1.710,1.125) -- (1.800,1.236) -- (1.890,1.350) -- (1.980,1.467) -- (2.070,1.586) -- (2.160,1.709) -- (2.250,1.833) -- (2.340,1.959) -- (2.430,2.087) -- (2.520,2.216) -- (2.610,2.345) -- (2.700,2.475) -- (2.790,2.605) -- (2.880,2.735) -- (2.970,2.864) -- (3.060,2.992) -- (3.150,3.119) -- (3.240,3.244) -- (3.330,3.367) -- (3.420,3.488) -- (3.510,3.606) -- (3.600,3.721) -- (3.690,3.833) -- (3.780,3.941) -- (3.870,4.045) -- (3.960,4.146) -- (4.050,4.241) -- (4.140,4.332) -- (4.230,4.418) -- (4.320,4.499) -- (4.410,4.574) -- (4.500,4.644) -- (4.590,4.708) -- (4.680,4.766) -- (4.770,4.818) -- (4.860,4.863) -- (4.950,4.903) -- (5.040,4.935) -- (5.130,4.961) -- (5.220,4.981) -- (5.310,4.994) -- (5.400,5.000) -- (5.490,4.999) -- (5.580,4.991) -- (5.670,4.977) -- (5.760,4.956) -- (5.850,4.928) -- (5.940,4.894) -- (6.030,4.853) -- (6.120,4.806) -- (6.210,4.753) -- (6.300,4.693) -- (6.390,4.628) -- (6.480,4.557) -- (6.570,4.480) -- (6.660,4.398) -- (6.750,4.311) -- (6.840,4.219) -- (6.930,4.122) -- (7.020,4.021) -- (7.110,3.916) -- (7.200,3.807) -- (7.290,3.694) -- (7.380,3.578) -- (7.470,3.460) -- (7.560,3.338) -- (7.650,3.215) -- (7.740,3.089) -- (7.830,2.962) -- (7.920,2.834) -- (8.010,2.704) -- (8.100,2.574) -- (8.190,2.444) -- (8.280,2.315) -- (8.370,2.185) -- (8.460,2.057) -- (8.550,1.929) -- (8.640,1.803) -- (8.730,1.679) -- (8.820,1.558) -- (8.910,1.439) -- (9.000,1.322);
+\draw (0.820,0.253) -- (0.980,0.253) -- (0.900,0.393) -- cycle;
+\draw (2.620,2.278) -- (2.780,2.278) -- (2.700,2.418) -- cycle;
+\draw (4.420,4.334) -- (4.580,4.334) -- (4.500,4.474) -- cycle;
+\draw (6.220,4.424) -- (6.380,4.424) -- (6.300,4.564) -- cycle;
+\draw (8.020,2.499) -- (8.180,2.499) -- (8.100,2.639) -- cycle;
+\end{tikzpicture}
+\caption{Fidelity of the decoder of Yoshida and Kitaev after $T$ calls, exact simulation for one Haar random $U$. Circles: $a=3$, $b=48$, $c=d=12$. Triangles: $a=4$, $b=32$, $c=8$, $d=16$. Dashed and solid lines: $\sin^2(T\theta)$ with $\sin^2\theta=1/a^2+1/d^2-1/(ad)^2$ for the two cases.}\label{fig:yk}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.000,0) -- (0.000,0.1); \node[below] at (0.000,0) {$0$};
+\draw (2.045,0) -- (2.045,0.1); \node[below] at (2.045,0) {$25$};
+\draw (4.091,0) -- (4.091,0.1); \node[below] at (4.091,0) {$50$};
+\draw (6.136,0) -- (6.136,0.1); \node[below] at (6.136,0) {$75$};
+\draw (8.182,0) -- (8.182,0.1); \node[below] at (8.182,0) {$100$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,2.500) -- (0.1,2.500); \node[left] at (0,2.500) {$0.5$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$1$};
+\node at (4.50,-0.9) {number $T$ of calls};
+\node[rotate=90] at (-1.1,2.50) {fidelity};
+\draw[] (0.000,0.000) -- (0.082,0.001) -- (0.164,0.005) -- (0.245,0.011) -- (0.327,0.020) -- (0.409,0.030) -- (0.491,0.044) -- (0.573,0.060) -- (0.655,0.078) -- (0.736,0.098) -- (0.818,0.121) -- (0.900,0.146) -- (0.982,0.174) -- (1.064,0.203) -- (1.145,0.235) -- (1.227,0.270) -- (1.309,0.306) -- (1.391,0.345) -- (1.473,0.385) -- (1.555,0.428) -- (1.636,0.473) -- (1.718,0.519) -- (1.800,0.568) -- (1.882,0.618) -- (1.964,0.671) -- (2.045,0.725) -- (2.127,0.781) -- (2.209,0.838) -- (2.291,0.898) -- (2.373,0.958) -- (2.455,1.021) -- (2.536,1.084) -- (2.618,1.149) -- (2.700,1.216) -- (2.782,1.283) -- (2.864,1.352) -- (2.945,1.422) -- (3.027,1.493) -- (3.109,1.565) -- (3.191,1.638) -- (3.273,1.712) -- (3.355,1.786) -- (3.436,1.862) -- (3.518,1.937) -- (3.600,2.014) -- (3.682,2.091) -- (3.764,2.168) -- (3.845,2.245) -- (3.927,2.323) -- (4.009,2.401) -- (4.091,2.479) -- (4.173,2.558) -- (4.255,2.636) -- (4.336,2.714) -- (4.418,2.791) -- (4.500,2.869) -- (4.582,2.946) -- (4.664,3.022) -- (4.745,3.099) -- (4.827,3.174) -- (4.909,3.249) -- (4.991,3.323) -- (5.073,3.397) -- (5.155,3.469) -- (5.236,3.541) -- (5.318,3.611) -- (5.400,3.681) -- (5.482,3.749) -- (5.564,3.816) -- (5.645,3.882) -- (5.727,3.946) -- (5.809,4.009) -- (5.891,4.071) -- (5.973,4.131) -- (6.055,4.189) -- (6.136,4.246) -- (6.218,4.301) -- (6.300,4.354) -- (6.382,4.406) -- (6.464,4.455) -- (6.545,4.503) -- (6.627,4.549) -- (6.709,4.593) -- (6.791,4.634) -- (6.873,4.674) -- (6.955,4.711) -- (7.036,4.747) -- (7.118,4.780) -- (7.200,4.811) -- (7.282,4.840) -- (7.364,4.866) -- (7.445,4.890) -- (7.527,4.912) -- (7.609,4.931) -- (7.691,4.948) -- (7.773,4.963) -- (7.855,4.975) -- (7.936,4.985) -- (8.018,4.992) -- (8.100,4.997) -- (8.182,5.000) -- (8.264,5.000) -- (8.345,4.997) -- (8.427,4.993) -- (8.509,4.985) -- (8.591,4.976) -- (8.673,4.964) -- (8.755,4.949) -- (8.836,4.932) -- (8.918,4.913) -- (9.000,4.891);
+\draw[dashed] (0.000,0.001) -- (0.082,0.008) -- (0.164,0.020) -- (0.245,0.038) -- (0.327,0.062) -- (0.409,0.092) -- (0.491,0.127) -- (0.573,0.167) -- (0.655,0.213) -- (0.736,0.265) -- (0.818,0.321) -- (0.900,0.382) -- (0.982,0.449) -- (1.064,0.520) -- (1.145,0.595) -- (1.227,0.676) -- (1.309,0.760) -- (1.391,0.848) -- (1.473,0.940) -- (1.555,1.036) -- (1.636,1.135) -- (1.718,1.237) -- (1.800,1.343) -- (1.882,1.451) -- (1.964,1.561) -- (2.045,1.673) -- (2.127,1.788) -- (2.209,1.904) -- (2.291,2.021) -- (2.373,2.140) -- (2.455,2.259) -- (2.536,2.379) -- (2.618,2.499) -- (2.700,2.619) -- (2.782,2.739) -- (2.864,2.859) -- (2.945,2.977) -- (3.027,3.095) -- (3.109,3.211) -- (3.191,3.325) -- (3.273,3.438) -- (3.355,3.548) -- (3.436,3.656) -- (3.518,3.761) -- (3.600,3.864) -- (3.682,3.963) -- (3.764,4.059) -- (3.845,4.151) -- (3.927,4.239) -- (4.009,4.323) -- (4.091,4.404) -- (4.173,4.479) -- (4.255,4.550) -- (4.336,4.617) -- (4.418,4.678) -- (4.500,4.735) -- (4.582,4.786) -- (4.664,4.832) -- (4.745,4.873) -- (4.827,4.908) -- (4.909,4.937) -- (4.991,4.961) -- (5.073,4.980) -- (5.155,4.992) -- (5.236,4.999) -- (5.318,5.000) -- (5.400,5.000) -- (5.482,5.000) -- (5.564,5.000) -- (5.645,5.000) -- (5.727,5.000) -- (5.809,5.000) -- (5.891,5.000) -- (5.973,5.000) -- (6.055,5.000) -- (6.136,5.000) -- (6.218,5.000) -- (6.300,5.000) -- (6.382,5.000) -- (6.464,5.000) -- (6.545,5.000) -- (6.627,5.000) -- (6.709,5.000) -- (6.791,5.000) -- (6.873,5.000) -- (6.955,5.000) -- (7.036,5.000) -- (7.118,5.000) -- (7.200,5.000) -- (7.282,5.000) -- (7.364,5.000) -- (7.445,5.000) -- (7.527,5.000) -- (7.609,5.000) -- (7.691,5.000) -- (7.773,5.000) -- (7.855,5.000) -- (7.936,5.000) -- (8.018,5.000) -- (8.100,5.000) -- (8.182,5.000) -- (8.264,5.000) -- (8.345,5.000) -- (8.427,5.000) -- (8.509,5.000) -- (8.591,5.000) -- (8.673,5.000) -- (8.755,5.000) -- (8.836,5.000) -- (8.918,5.000) -- (9.000,5.000);
+\node[right] at (5.73,4.00) {decoder}; \node[right] at (5.40,4.75) {bound};
+\end{tikzpicture}
+\caption{For $a=64$ and $c=2^{20}$: the fidelity $\sin^2(T\theta)$, $\sin\theta=1/a$, of the decoder of Yoshida and Kitaev (solid) and the bound $\sin^2(\arcsin\frac1a+T\arccos(1-\kappa^2))$ of Theorem~\ref{thm:general} with $\kappa^2$ in place of $p_{\mathrm{guess}}$ (dashed), which is the bound of Theorem~\ref{thm:haar} to leading order.}\label{fig:compare}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[font=\small]
+\draw (0,0) rectangle (9.00,5.00);
+\draw (0.000,0) -- (0.000,0.1); \node[below] at (0.000,0) {$0$};
+\draw (1.800,0) -- (1.800,0.1); \node[below] at (1.800,0) {$0.1$};
+\draw (3.600,0) -- (3.600,0.1); \node[below] at (3.600,0) {$0.2$};
+\draw (5.400,0) -- (5.400,0.1); \node[below] at (5.400,0) {$0.3$};
+\draw (7.200,0) -- (7.200,0.1); \node[below] at (7.200,0) {$0.4$};
+\draw (9.000,0) -- (9.000,0.1); \node[below] at (9.000,0) {$0.5$};
+\draw (0,0.000) -- (0.1,0.000); \node[left] at (0,0.000) {$0$};
+\draw (0,1.000) -- (0.1,1.000); \node[left] at (0,1.000) {$0.1$};
+\draw (0,2.000) -- (0.1,2.000); \node[left] at (0,2.000) {$0.2$};
+\draw (0,3.000) -- (0.1,3.000); \node[left] at (0,3.000) {$0.3$};
+\draw (0,4.000) -- (0.1,4.000); \node[left] at (0,4.000) {$0.4$};
+\draw (0,5.000) -- (0.1,5.000); \node[left] at (0,5.000) {$0.5$};
+\node at (4.50,-0.9) {$(1/a+1/\sqrt c)^2$};
+\node[rotate=90] at (-1.1,2.50) {guessing probability};
+\draw[thin] (0.000,0.000) -- (9.000,5.000);
+\draw (4.420,2.244) -- (4.580,2.244) -- (4.500,2.384) -- cycle;
+\draw (2.451,1.301) -- (2.611,1.301) -- (2.531,1.441) -- cycle;
+\draw (2.451,1.269) -- (2.611,1.269) -- (2.531,1.409) -- cycle;
+\draw (1.559,0.833) -- (1.719,0.833) -- (1.639,0.973) -- cycle;
+\draw (1.678,0.899) -- (1.838,0.899) -- (1.758,1.039) -- cycle;
+\draw (1.678,0.898) -- (1.838,0.898) -- (1.758,1.038) -- cycle;
+\draw (1.344,0.722) -- (1.504,0.722) -- (1.424,0.862) -- cycle;
+\draw (8.164,4.145) -- (8.324,4.145) -- (8.244,4.285) -- cycle;
+\draw (4.500,1.211) circle (0.07);
+\draw (2.531,0.772) circle (0.07);
+\draw (2.531,0.773) circle (0.07);
+\draw (1.639,0.464) circle (0.07);
+\draw (1.758,0.661) circle (0.07);
+\draw (1.758,0.662) circle (0.07);
+\draw (1.424,0.634) circle (0.07);
+\draw (8.244,2.735) circle (0.07);
+\end{tikzpicture}
+\caption{The guessing probability for one Haar random $U$ of each of 8 sizes ($a$ from $2$ to $32$, $ab$ up to $1024$), plotted against $(1/a+1/\sqrt c)^2$. Triangles: the upper bound $\frac1a\max_x\|\operatorname{Tr}_AQ_x\|$ of~\eqref{eq:pg-norm}. Circles: the pretty good measurement, a lower bound. The line is the diagonal.}\label{fig:guess}
+\end{figure}
+
+\section{Open problems}\label{sec:open}
+
+\begin{enumerate}
+\item \emph{The sharp constant.}\phantomsection\label{def:pairweight} Let $a$ and $c/a^2$ be large. Is the fidelity after $T$ calls at most $\sin^2(T\theta)+o(1)$, so that the decoder of Yoshida and Kitaev is asymptotically optimal? It is not exactly optimal. At the end one can test whether $D$ and $D'$ are maximally entangled and, when the test fails, replace $R'$ by a maximally mixed system. For large $d$ this adds about $\cos^2(T\theta)/a^2$ to the fidelity. For Grover's search, Zalka~\cite{Zal99} proved exact optimality by following the states of all oracles at once. Theorem~\ref{thm:general} lets each call turn the state by about $\sqrt2/a$, and the decoder turns it by $1/a$. Is the $\sqrt2$ real? The proof loses it in the triangle inequality of Step~6. In the decoder the calls come in pairs, $U^T$ and then $U^*$ with a reflection between them. Let $w$ be the weight of the run on the block $x$. After the first call of a pair the run and the hybrid are at an angle of about $\sqrt{2w}$. After the second the decoder has reflected its part on the block, while in the hybrid, whose block is independent of the start, the pair acts there almost as the identity, so the angle is about $2\sqrt w$. Step~6 charges $\sqrt{2w}$ for each call, $2\sqrt{2w}$ for the pair. A sharp bound has to see that a call followed by its inverse costs no more than one reflection; Zalka~\cite{Zal99} does this for search by following all oracles at once.
+\item \emph{Small holes.} When $c<a^2$ the bound asks only for $\sqrt c$ calls. A decoder could guess the state of the hole by amplitude amplification; we found none that beats $a$ calls. The proof stops because one hybrid step removes one block, and $p_{\mathrm{guess}}\ge1/c$.
+\item \emph{Structured dynamics.} Theorem~\ref{thm:general} needs the random blocks $Y_x$ on the late radiation. For random circuits of small depth, or for the strong unitary designs of~\cite{SML25}, it is not clear that the hole can be split off in this way. The step that fails is the independence of the oracle from $x$ in the hybrid run.
+\item \emph{Partial partners.} If the early radiation purifies only part of the hole, the observer is between our setting and that of Cochran and Mantri~\cite{CM26}. Lemma~\ref{lem:cond} still holds with a different $\rho_x$, but the guessing probability now depends on how the partner is spread, and we have not computed it.
+\item \emph{Time.} A real observer collects the late radiation over a time and the hole keeps evolving. Does the bound grow with the scrambling time, as the out-of-time-order correlators of~\cite{YK17} suggest? Our proof uses one unitary, and the step that would need to change is Step~1.
+\end{enumerate}
+
+\section*{Code and data availability}
+The programs behind the figures and numbers, and their output, are at
+\begin{center}\small
+\url{https://github.com/yspennstate/black-hole-decoding-query-bound}.
+\end{center}
+Math Brain, the shared memory of claims and proofs used in this work~\cite{MathBrainRepo}, is at \url{https://github.com/yspennstate/math-brain-public}, and the Math Brain research atlas is at \url{https://yspennstate.github.io/math-brain/}.
+
+\section*{Acknowledgments}
+This research was carried out within the Math Brain program~\cite{MathBrainRepo,MathBrainPaper}, which is developed with Claude (Anthropic) and Codex (OpenAI) agents, and uses the Brain framework~\cite{BrainFramework}.
+
+\section*{Funding}
+Y.~Shmalo was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Convex Nexus Capital, by the Israel Science Foundation (grant numbers 2258/19 and 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+\section*{Declaration of competing interest}
+The author holds equity in Convex Nexus Capital and has a management role at Convex Nexus Capital.
+
+\clearpage
+\begingroup\large
+\section*{Declaration of generative AI and AI-assisted technologies}\par
+\endgroup
+This paper is part of a broader research project on AI proving mathematical problems. Claude Opus 5.6 (Anthropic) proposed the statements, proved them and wrote the first programs. Claude Opus 5.5 (Anthropic) wrote the text and programs for figures and derived the factor $\sqrt2$ in Theorem~\ref{thm:general}. Claude Sonnet 5.6 (Anthropic) supplied the coupling in Step~3 of its proof and added further figures with their captions. The argument rests on results of other authors. The setting is that of Hayden and Preskill~\cite{HP07}, the decoder that the bound is compared with is that of Yoshida and Kitaev~\cite{YK17}, and the proof uses the hybrid argument of Bennett, Bernstein, Brassard and Vazirani~\cite{BBBV97} and the bounds for Gaussian matrices in~\cite{DS01}. The author set the research direction. The author takes full responsibility for the content.
+
+\begin{thebibliography}{99}\setlength{\itemsep}{0pt plus 1pt}\fontsize{9}{10.4}\selectfont
+\bibitem{AMPS13} A.~Almheiri, D.~Marolf, J.~Polchinski and J.~Sully, \emph{Black holes: complementarity or firewalls?}, J. High Energy Phys. \textbf{2013}(2), 062. arXiv:1207.3123
+\bibitem{BBBV97} C.~H.~Bennett, E.~Bernstein, G.~Brassard and U.~Vazirani, \emph{Strengths and weaknesses of quantum computing}, SIAM J. Comput. \textbf{26} (1997), 1510--1523.
+\bibitem{BHMW26} L.~Bozanic, K.~Higginbotham, A.~May and C.~Waddell, \emph{A magic-based black hole decoder}, 2026. arXiv:2612.16042
+\bibitem{BGPS22} A.~R.~Brown, H.~Gharibyan, G.~Penington and L.~Susskind, \emph{The python's lunch: geometric obstructions to decoding Hawking radiation}, J. High Energy Phys. \textbf{2020}(8), 121. arXiv:1912.00228
+\bibitem{CM26} E.~Cochran and A.~Mantri, \emph{Black hole radiation decoding in the Haar random oracle model}, 2026. arXiv:2610.07124
+\bibitem{DS01} K.~R.~Davidson and S.~J.~Szarek, \emph{Local operator theory, random matrices and Banach spaces}, in: Handbook of the Geometry of Banach Spaces, Vol.~1, North-Holland, 2001, 317--366.
+\bibitem{HH13} D.~Harlow and P.~Hayden, \emph{Quantum computation vs.\ firewalls}, J. High Energy Phys. \textbf{2013}(6), 085. arXiv:1301.4504
+\bibitem{HP07} P.~Hayden and J.~Preskill, \emph{Black holes as mirrors: quantum information in random subsystems}, J. High Energy Phys. \textbf{2007}(9), 120. arXiv:0708.4025
+\bibitem{MH25} F.~Ma and H.-Y.~Huang, \emph{How to construct random unitaries}, 2024. arXiv:2410.10116
+\bibitem{SML25} T.~Schuster, F.~Ma, A.~Lombardi, F.~Brand\~ao and H.-Y.~Huang, \emph{Strong random unitaries and fast scrambling}, 2025. arXiv:2509.26310
+\bibitem{UN24} T.~Utsumi and Y.~Nakata, \emph{Explicit decoders using fixed-point amplitude amplification based on QSVT}, Quantum \textbf{10} (2026), 2024. arXiv:2405.06051
+\bibitem{WX26} C.~Waddell and M.~Xu, \emph{Black holes as black boxes: a query lower bound on python's lunch decoding}, 2026. arXiv:2611.21723
+\bibitem{YK17} B.~Yoshida and A.~Kitaev, \emph{Efficient decoding for the Hayden--Preskill protocol}, 2017. arXiv:1710.03363
+\bibitem{Zal99} C.~Zalka, \emph{Grover's quantum searching algorithm is optimal}, Phys. Rev. A \textbf{60} (1999), 2746--2751.
+\bibitem{MathBrainRepo} \raggedright Y.~Shmalo, \emph{Math research brain}, public description of the method, 2026. \url{https://github.com/yspennstate/math-brain-public}
+\bibitem{MathBrainPaper} \raggedright Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical research}, 2026. \url{https://doi.org/10.5281/zenodo.24156239}, \url{https://github.com/yspennstate/math-brain-shared-auditable-memory}
+\bibitem{BrainFramework} \raggedright Y.~Shmalo, \emph{Brain Framework}, public description of the method, 2026. \url{https://github.com/yspennstate/brain-framework-public}
+\end{thebibliography}
+
+\clearpage
+\section*{Table of notation}\phantomsection\label{app:notation}
+\begingroup\renewcommand{\arraystretch}{1.2}
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.44\linewidth}>{\raggedright\arraybackslash}p{0.09\linewidth}>{\raggedright\arraybackslash}p{0.12\linewidth}}
+\toprule
+Symbol & Meaning & Section & Defined in\\
+\midrule
+\endhead
+$A$, $a$ & the diary and its dimension & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:setting]{p.~\pageref*{def:setting}}\\\addlinespace[3.5pt]
+$R$ & reference system entangled with the diary & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:setting]{p.~\pageref*{def:setting}}\\\addlinespace[3.5pt]
+$B$, $b$ & the old hole and its dimension & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:setting]{p.~\pageref*{def:setting}}\\\addlinespace[3.5pt]
+$B'$ & early radiation, maximally entangled with the hole & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:setting]{p.~\pageref*{def:setting}}\\\addlinespace[3.5pt]
+$C$, $c$ & the remaining hole and its dimension & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:U]{(\ref*{eq:U})}\\\addlinespace[3.5pt]
+$D$, $d$ & the late radiation and its dimension & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:U]{(\ref*{eq:U})}\\\addlinespace[3.5pt]
+$U$ & dynamics of the hole & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:U]{(\ref*{eq:U})}\\\addlinespace[3.5pt]
+$\Phi$, $\Psi$ & maximally entangled states; the state after the dynamics & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:state]{(\ref*{eq:state})}\\\addlinespace[3.5pt]
+$T$ & number of calls of a decoder & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:decoder]{p.~\pageref*{def:decoder}}\\\addlinespace[3.5pt]
+$V_t$, $W$ & unitaries and workspace of a decoder & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:decoder]{p.~\pageref*{def:decoder}}\\\addlinespace[3.5pt]
+$t$ (as an index) & number of a call, as in $V_t$, $\Omega_t$, $O_t$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:decoder]{p.~\pageref*{def:decoder}}\\\addlinespace[3.5pt]
+$|x\rangle\otimes|\delta\rangle$ & product basis of $C\otimes D$ in which $U^*$ is taken; $\delta$ labels the basis of $D$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:decoder]{p.~\pageref*{def:decoder}}\\\addlinespace[3.5pt]
+$\mathbb E$ & average over the random unitaries and matrices; in Step~6 also over $x$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:F]{(\ref*{eq:F})}\\\addlinespace[3.5pt]
+$R'$, $\rho_{RR'}$ & output of the decoder and the final state with the reference & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:F]{(\ref*{eq:F})}\\\addlinespace[3.5pt]
+$F$ & fidelity of the decoder & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:F]{(\ref*{eq:F})}\\\addlinespace[3.5pt]
+$x$ & basis state of the remaining hole & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:guess]{p.~\pageref*{def:guess}}\\\addlinespace[3.5pt]
+$Q_x$ & projection onto the inputs that leave the hole in the state $x$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:Q]{(\ref*{eq:Q})}\\\addlinespace[3.5pt]
+$\rho_x$ & state of the early radiation given $x$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:rhox]{(\ref*{eq:rhox})}\\\addlinespace[3.5pt]
+$p_{\mathrm{guess}}$, $M_x$ & probability of guessing $x$ from the early radiation; a measurement & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:pguess]{(\ref*{eq:pguess})}\\\addlinespace[3.5pt]
+$U_1$, $Y$, $Y_x$ & known unitary; block unitary on the late radiation and its blocks & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:Y]{(\ref*{eq:Y})}\\\addlinespace[3.5pt]
+$t$, $s$ & parameter of Theorem 2 and the denominator in it & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:haar]{(\ref*{eq:haar})}\\\addlinespace[3.5pt]
+$\theta$ & angle of the decoder of Yoshida and Kitaev & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[def:theta]{p.~\pageref*{def:theta}}\\\addlinespace[3.5pt]
+$K$ & operator from the diary and hole to another space & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:K]{p.~\pageref*{def:K}}\\\addlinespace[3.5pt]
+$\psi_x$ & state of the late radiation, the reference and the early radiation given $x$ & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[lem:cond]{Lem.~\ref*{lem:cond}}\\\addlinespace[3.5pt]
+$Z_x$ & block $x$ of one call: $Y_x$, $Y_x^\dagger$, $Y_x^*$ or $Y_x^{\mathsf T}$, possibly controlled & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:block]{p.~\pageref*{def:block}}\\\addlinespace[3.5pt]
+$\phi_x$, $\Omega_t$ & starting vector given $x$; states of the real run & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:start]{(\ref*{eq:start})}\\\addlinespace[3.5pt]
+$\tilde Y_x$, $\tilde Y$, $\Omega'_t$ & fresh block, oracle and states of the hybrid run & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:hybrid]{p.~\pageref*{def:hybrid}}\\\addlinespace[3.5pt]
+$\sigma_x$, $\mathcal N_{\tilde Y}$, $\tau$ & state of the reference and early radiation given $x$; channel and output state of the hybrid run & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:hybrid]{p.~\pageref*{def:hybrid}}\\\addlinespace[3.5pt]
+$O_t$, $\tilde O_t$, $\Pi_t$ & calls of the two runs; projection onto hole part $x$ & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:bbbv]{(\ref*{eq:bbbv})}\\\addlinespace[3.5pt]
+$W_t$ & unitaries in~\eqref{eq:bbbv}; not the workspace $W$ & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[eq:bbbv]{(\ref*{eq:bbbv})}\\\addlinespace[3.5pt]
+$\beta$ & phase put on $Y_x$ and averaged away & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:beta]{p.~\pageref*{def:beta}}\\\addlinespace[3.5pt]
+$K_t$ & run with $\tilde Y$ in the first $t$ calls and $Y$ afterwards; not the operator $K$ & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:run]{p.~\pageref*{def:run}}\\\addlinespace[3.5pt]
+$\angle(u,v)$ & angle between unit vectors, or from a vector to a subspace & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:run]{p.~\pageref*{def:run}}\\\addlinespace[3.5pt]
+$P$ & projection onto the maximally entangled state of the reference and the output & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:run]{p.~\pageref*{def:run}}\\\addlinespace[3.5pt]
+$N$, $G$, $H$ & the dimension $ab$; Gaussian matrices & \hyperref[sec:haar]{\S\ref*{sec:haar}} & \hyperref[def:gauss]{p.~\pageref*{def:gauss}}\\\addlinespace[3.5pt]
+$s_{\max}$, $s_{\min}$ & largest and smallest singular values & \hyperref[sec:haar]{\S\ref*{sec:haar}} & \hyperref[def:gauss]{p.~\pageref*{def:gauss}}\\\addlinespace[3.5pt]
+$m$, $P_{\mathrm{succ}}$ & classical letter of the diary and the probability of naming it & \hyperref[sec:classical]{\S\ref*{sec:classical}} & \hyperref[def:letter]{p.~\pageref*{def:letter}}, \hyperref[eq:classical]{(\ref*{eq:classical})}\\\addlinespace[3.5pt]
+$\rho_{x,m}$, $p(x\mid m)$ & state of the early radiation and law of $x$ given the letter & \hyperref[sec:classical]{\S\ref*{sec:classical}} & \hyperref[def:rhoxm]{p.~\pageref*{def:rhoxm}}\\\addlinespace[3.5pt]
+$k$, $\delta$, $c_\delta$ & number of bits of the letter; advantage in one bit and its constant & \hyperref[sec:classical]{\S\ref*{sec:classical}} & \hyperref[def:bit]{p.~\pageref*{def:bit}}, \hyperref[def:delta]{p.~\pageref*{def:delta}}\\\addlinespace[3.5pt]
+$\kappa$ & the smaller of $1/a+\sqrt{2/c}$ and $\sqrt2/a+1/\sqrt c$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[thm:haar]{Thm.~\ref*{thm:haar}}\\\addlinespace[3.5pt]
+$M$ & real Gaussian matrix $[G_1,-G_2]$ built from $G$ & \hyperref[sec:haar]{\S\ref*{sec:haar}} & \hyperref[def:gauss]{p.~\pageref*{def:gauss}}\\\addlinespace[3.5pt]
+$G_1$, $G_2$ & real Gaussian matrices with $G=(G_1+iG_2)/\sqrt2$ & \hyperref[sec:haar]{\S\ref*{sec:haar}} & \hyperref[def:gauss]{p.~\pageref*{def:gauss}}\\\addlinespace[3.5pt]
+$w$ & weight of the run on the block $x$ in open problem~1; not the vectors $w$, $w'$ of \S\ref*{sec:haar} & \hyperref[sec:open]{\S\ref*{sec:open}} & \hyperref[def:pairweight]{p.~\pageref*{def:pairweight}}\\\addlinespace[3.5pt]
+$\operatorname{Tr}$, $\operatorname{Tr}_A$ & trace and partial trace over $A$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:rhox]{(\ref*{eq:rhox})}\\\addlinespace[3.5pt]
+$\operatorname{Re}$ & real part & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:run]{p.~\pageref*{def:run}}\\\addlinespace[3.5pt]
+$\mathrm{id}_R$ & identity map on the reference & \hyperref[sec:general]{\S\ref*{sec:general}} & \hyperref[def:hybrid]{p.~\pageref*{def:hybrid}}\\\addlinespace[3.5pt]
+$U^\dagger$, $U^*$, $U^{\mathsf T}$ & adjoint, complex conjugate and transpose of $U$ & \hyperref[sec:setting]{\S\ref*{sec:setting}} & \hyperref[eq:calls]{(\ref*{eq:calls})}\\\addlinespace[3.5pt]
+$v$, $v_1$, $v_2$, $w$, $w'$ & a unit complex vector, its real and imaginary parts, and two real vectors made from them & \hyperref[sec:haar]{\S\ref*{sec:haar}} & \hyperref[def:vectors]{p.~\pageref*{def:vectors}}\\\addlinespace[3.5pt]
+$A'$, $C'$, $D'$ & copies held by the decoder of Yoshida and Kitaev & \hyperref[sec:numerics]{\S\ref*{sec:numerics}} & \hyperref[def:copies]{p.~\pageref*{def:copies}}\\\addlinespace[3.5pt]
+\bottomrule
+\end{longtable}
+\endgroup
+
+\end{document}

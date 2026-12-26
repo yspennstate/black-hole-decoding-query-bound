@@ -1,0 +1,13 @@
+{
+ "best_a4": 0.8967,
+ "YK99": 95,
+ "LB99": 61,
+ "PGRATIO": 1.923429360971388,
+ "guess_rows": 8,
+ "spread_mean": 0.869,
+ "spread_sd": 0.005,
+ "spread_n": 60,
+ "spread_min": 0.854,
+ "spread_max": 0.879,
+ "spread_theory": 0.945
+}
